@@ -1,0 +1,19 @@
+# Use the C2 address from Franka Desk.
+franka_ip: "192.168.0.102"
+nuc_ip: "192.168.0.103"
+nuc_user: "droid"
+conda_root: "~/miniconda3"
+workstation_ip: "192.168.0.101"
+gello_ip: "172.16.0.3"
+gello_user: "jellyho"
+ros_domain: 1
+ssh_identity: "~/.ssh/id_ed25519"
+# Absolute paths on the remote machines
+nuc_root: "/home/droid/dohyeon/franka_nuc"
+nuc_conda: "/home/droid/miniconda3"
+gello_workspace: "/home/jellyho/workspace"
+# Local Python 3.10 environment containing ROS 2 Humble
+workstation_env: "~/miniconda3/envs/franka_workstation"
+robot_serial: ""
+wrist_serial: ""
+external_serial: ""

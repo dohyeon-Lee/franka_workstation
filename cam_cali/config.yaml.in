@@ -1,0 +1,79 @@
+# Label: 9x14 | square 20mm | marker 14mm; physical print was scaled down.
+# Ruler measurement: five consecutive full squares = 94-95mm.
+# Use midpoint 94.5/5=18.9mm; marker inferred with the same 14/20 print ratio.
+board:
+  squares_x: 9
+  squares_y: 14
+  square_m: 0.0189
+  marker_m: 0.01323
+  dictionary: DICT_5X5_100
+  # OpenCV 4.6+ layout. True is for pre-4.6 even-row layouts.
+  legacy_pattern: false
+wrist_camera: wrist_left
+external_camera: side_view_1_left
+metadata_topic: /dohyeon/cam_cali/camera_calibration
+image_topic_prefix: /dohyeon/cam_cali/camera
+output_root: ../datasets/calibration/camera_sessions
+calibration_file: ../droid/droid/calibration/calibration_info.json
+min_charuco_corners: 20
+max_detection_rmse_px: 2.0
+min_fit_samples: 12
+min_holdout_samples: 3
+# Fit frames only: preserve excluded originals and require 12 retained fits.
+max_fit_outlier_fraction: 0.20
+max_validation_rmse_px: 3.0
+max_board_spread_m: 0.010
+max_board_spread_deg: 3.0
+max_joint_speed_rad_s: 0.02
+max_frame_age_s: 1.0
+# One SH: connect -> HOME -> wait for board -> automatic poses/capture -> solve/apply/eval.
+apply_results: true
+evaluate_after_calibration: true
+runtime:
+  nuc_endpoint: tcp://@nuc_ip@:4242
+  # Detect the printed 14mm markers in full native images, not the resized GUI.
+  camera_resolution: HD2K
+  camera_fps: 15
+  # NUC ./start_server.sh must be running. Reuse an initialized backend;
+  # initialize its controllers only for the known fresh-server condition.
+  initialize_controller_if_needed: true
+  discovery_wait_s: 2.0
+motion:
+  home_on_start: true
+  home_joints_rad: [0.0, -0.6283185307, 0.0, -2.5132741229, 0.0, 1.8849555922, 0.0]
+  # HOME arrival tolerance only; hardware joint bounds are unchanged.
+  home_joint_tolerance_rad: 0.06
+  # Base-frame XYZ offsets around the measured HOME EEF origin, in metres.
+  translation_range_m: [0.03, 0.03, 0.02]
+  # Components of a base-frame rotation vector, in degrees, around HOME orientation.
+  rotation_range_deg: [18.0, 18.0, 12.0]
+  random_seed: 27
+  max_pose_attempts: 35
+  linear_speed_m_s: 0.015
+  angular_speed_deg_s: 6.0
+  minimum_duration_s: 2.0
+  control_hz: 15.0
+  # Absolute EEF XYZ limits in robot base. No table/board/link collision model.
+  # These sampling limits do NOT describe the joint-space HOME path.
+  workspace_xyz_m: [[0.10, 0.80], [-0.50, 0.50], [0.15, 0.90]]
+  tracking_translation_m: 0.015
+  tracking_rotation_deg: 7.0
+  arrival_translation_m: 0.008
+  # Allow static tracking offsets with the restored, softer controller gains.
+  # Capture still uses measured EEF pose; stationary/quality checks are unchanged.
+  arrival_rotation_deg: 4.0
+  settle_timeout_s: 10.0
+  board_wait_timeout_s: 180.0
+  start_delay_s: 5.0
+min_rotation_span_deg: 15.0
+min_rotation_second_singular_value: 0.10
+stationary_window_s: 0.3
+stationary_translation_m: 0.001
+stationary_rotation_deg: 0.25
+minimum_pose_translation_m: 0.005
+minimum_pose_rotation_deg: 3.0
+view_max_width: 800
+view_max_height: 650
+# Optional independently measured point in the DROID end-effector frame.
+# Zero displays the recorded EEF origin, not necessarily the finger tip.
+eef_point_offset_m: [0.0, 0.0, 0.0]

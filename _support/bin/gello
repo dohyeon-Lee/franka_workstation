@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -eu
+config="$(dirname "$0")/../../.local/ssh_config"
+# The caller uses -- to separate SSH options from the remote command.
+options=()
+while [[ $# -gt 0 && $1 != -- ]]; do
+    options+=("$1")
+    shift
+done
+[[ $# == 2 ]] || exit 2
+exec ssh -F "$config" -o BatchMode=yes "${options[@]}" gello "$2"

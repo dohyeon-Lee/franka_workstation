@@ -1,0 +1,89 @@
+# NUC에서는 ~/dohyeon/start_server.sh를 실행해 둡니다(보간 기본 ON).
+# 작업 PC에서는 ./run.sh 하나로 기존 GELLO/record/수집기를 실행합니다.
+pipeline:
+  gello_config: ../gello_cali/config.yaml
+  collector_source: ../droid/ros2/droid_robot_env/droid_robot_env/lerobot_dataset_collector_node.py
+  collector_config: ../droid/ros2/droid_robot_env/config/lerobot_dataset_collector.yaml
+  session_root: ../datasets/collection_sessions
+  startup_timeout_s: 180.0
+
+# false: J1/J2 모두 OFF. true: 기존 J1/J2 유지 동작으로 복귀.
+gello_arm_hold:
+  j1_enabled: false
+  j2_enabled: true
+  # J2 실측 기존 Goal Current=100. RAM 전류 상한만 절반으로 제한.
+  j2_goal_current_raw: 50
+
+gripper_signal:
+  enabled: true  # false: 기존 연속 입력으로 복귀
+  # 입력 0=놓음, 1=끝까지 당김. 양 끝 5% 이외에는 중간 간격 유지.
+  open_threshold: 0.05
+  close_threshold: 0.95
+  middle_value: 0.5  # 85mm 그리퍼 기준 목표 간격 약 42.5mm
+
+encoding:
+  # 병렬 인코딩은 유지하고, ROS/PyAV 스레드의 잠금을 복제하는 fork만 피함.
+  # 코덱·화질·FPS·파일 형식은 기존과 동일합니다.
+  parallel_video_encoding: true
+  process_start_method: spawn
+
+saving:
+  enabled: true
+  # 손목캠 USB 오류로 녹화 중단 시 결과. UI에서 실행 중 변경 가능.
+  wrist_camera_error_outcome: failure
+  # 성공·실패·오류 시 자동 실패 저장 모두 마지막 3초 제외.
+  # 3초 이하인 데모는 저장하지 않음. 0이면 제외 기능 해제.
+  trim_tail_s: 3.0
+  # 성공·실패는 각자 독립된 LeRobot 데이터셋으로 저장합니다.
+  # datasets/<dataset_name>/success/lerobot, failure/lerobot
+  # 저장 중에도 다음 데모를 녹화합니다. 처리 중인 에피소드를 포함한 대기 한도.
+  # 한도에 도달하면 새 녹화만 잠시 막고 이미 받은 데모는 보존합니다.
+  max_pending_episodes: 3
+  # Linux 저장 스레드/인코더의 CPU 우선순위만 낮춤. 영상 화질/수집 주기는 유지.
+  worker_nice: 10
+
+ui:
+  enabled: true
+  # 기본값은 수집기와 같은 Python입니다. 별도 환경이 필요한 경우에만 python에 절대 경로를 지정하세요.
+  title: "Collect Demo"
+  refresh_hz: 10.0
+  eef_overlay:
+    enabled: true
+    camera: side_view_1_left
+    eval_config: ../cam_cali/eval/config.yaml
+
+collector:
+  # Use a new dataset_name when switching between calibrated and uncalibrated data.
+  record_camera_extrinsics: false
+  dataset_name: test_demo
+  dataset_root: ../datasets
+  lerobot_repo_id: local/test_demo
+  language_instruction: "test_demo"  # 예: "빨간 블록을 그릇에 넣기"
+  operator: dohyeon
+  fps: 15.0
+
+# 아래 값만 기존 수집기 설정 위에 적용합니다. 나머지는 기존 YAML 그대로.
+# collector:
+  # dataset_name: coffee_making
+  # dataset_root: ../datasets
+  # lerobot_repo_id: local/coffee_making
+  # language_instruction: "Brew a cup of coffee using the coffee maker."  # 예: "빨간 블록을 그릇에 넣기"
+  # operator: dohyeon
+  # fps: 15.0
+# 
+# 아래 값만 기존 수집기 설정 위에 적용합니다. 나머지는 기존 YAML 그대로.
+# collector:
+#   dataset_name: coffee_making_v3
+#   dataset_root: ../datasets
+#   lerobot_repo_id: local/coffee_making_v3
+#   language_instruction: "Brew a cup of coffee using the coffee maker."  # 예: "빨간 블록을 그릇에 넣기"
+#   operator: dohyeon
+#   fps: 15.0
+
+# collector:
+#   dataset_name: play_data
+#   dataset_root: ../datasets
+#   lerobot_repo_id: local/play_data
+#   language_instruction: "Freely interact with the objects on the table"  # 예: "빨간 블록을 그릇에 넣기"
+#   operator: dohyeon
+#   fps: 15.0

@@ -1,0 +1,27 @@
+# Reference versions on the working machine. Install pyzed with the matching SDK.
+av==15.1.0
+boto3==1.45.2
+datasets==4.1.1
+dm-control==1.0.5
+gevent==26.9.0
+gym==0.26.2
+h5py==3.16.0
+huggingface-hub==0.35.3
+lerobot==0.4.4
+matplotlib==3.10.6
+mujoco==2.3.2
+numpy==2.2.6
+opencv-contrib-python==4.12.0.88
+opencv-python==4.12.0.88
+pandas==2.3.3
+pillow==12.3.0
+protobuf==3.20.1
+psutil==7.2.2
+pyarrow==25.0.1
+pyyaml==6.0.5
+pyzed==5.1
+pyzmq==27.3.0
+scipy==1.15.3
+torch==2.7.1+cpu
+torchvision==0.22.1+cpu
+zerorpc==0.6.3

@@ -1,0 +1,49 @@
+# Independent evaluation; reads saved calibration, never recalibrates or applies it.
+calibration_config: ../config.yaml
+# auto = result_file referenced by both currently applied camera entries.
+calibration_result: auto
+output_root: ../../datasets/calibration/eef_eval_sessions
+view:
+  max_width: 1100
+  max_height: 760
+  # Wrist: project the four OUTER corners of the printed pattern, no detection.
+  wrist_show_board_outline: true
+  # External only: optional ArUco-based diagnostic of the stationary board.
+  show_board_reprojection: true
+  show_robot_origin: true
+  show_eef_axes: true
+  axis_length_m: 0.025
+  marker_size_px: 25
+  # Local FR3/Robotiq model: flange +Z 150mm, nominal pad centre at ~55mm opening.
+  # Initial model value, NOT an independently measured physical TCP.
+  # Set null to disable. This changes the overlay only, not robot control frames.
+  tcp_offset_m: [0.0, 0.0, 0.150]
+  tcp_offset_verified: false
+  tcp_offset_source: unverified_local_model
+motion:
+  enabled: true
+  home_on_start: true
+  home_joints_rad: [0.0, -0.6283185307, 0.0, -2.5132741229, 0.0, 1.8849555922, 0.0]
+  auto_start: true
+  start_delay_s: 5.0
+  # Robot BASE coordinates, metres. Review these before the first live run.
+  # HOME first, then approach this centre. motion.enabled=false disables HOME too.
+  center_base_xyz_m: [0.35, 0.10, 0.35]
+  translation_range_m: [0.02, 0.02, 0.01]
+  # Current EEF orientation stays fixed; the gripper is not commanded.
+  workspace_xyz_m: [[0.20, 0.50], [-0.10, 0.25], [0.30, 0.60]]
+  max_initial_distance_m: 0.20
+  linear_speed_m_s: 0.015
+  angular_speed_deg_s: 6.0
+  minimum_duration_s: 1.0
+  control_hz: 15.0
+  tracking_translation_m: 0.015
+  tracking_rotation_deg: 7.0
+  arrival_translation_m: 0.004
+  arrival_rotation_deg: 2.0
+  settle_timeout_s: 10.0
+  # All repeat waypoints must project inside the external view before moving.
+  require_visible_waypoints: true
+  image_margin_px: 20
+  # 0 repeats until Q / ESC / Ctrl-C. Positive values stop after that many cycles.
+  max_cycles: 0
