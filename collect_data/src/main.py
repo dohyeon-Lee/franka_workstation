@@ -34,7 +34,7 @@ PRIVATE_ROOT = ROOT.parent
 def gello_modules():
     sys.path.insert(0, str(PRIVATE_ROOT/'gello_cali/src'))
     # Use a distinct module name: this launcher's own file is also main.py.
-    name = 'dohyeon_gello_workflow'
+    name = 'franka_lab_gello_workflow'
     if name not in sys.modules:
         spec = importlib.util.spec_from_file_location(name, PRIVATE_ROOT/'gello_cali/src/main.py')
         module = importlib.util.module_from_spec(spec)

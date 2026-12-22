@@ -309,7 +309,7 @@ class LeRobotDatasetCollectorNode(Node):
                 raise ValueError(f"Camera {key} image is stale or uses a different clock ({age:.2f}s)")
             packet = self.camera_metadata_packets.get(stamp)
             if packet is None or key not in packet["cameras"]:
-                raise ValueError(f"Waiting for timestamp-matched metadata for {key}. Restart the Dohyeon robot node with publish_camera_metadata=true.")
+                raise ValueError(f"Waiting for timestamp-matched metadata for {key}. Restart the Franka robot node with publish_camera_metadata=true.")
             item = packet["cameras"][key]
             image = self.latest.images[key]
             try:

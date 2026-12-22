@@ -84,7 +84,7 @@ class RobotHome:
             if not self.ros.ok():
                 self.ros.init(args=[])
                 self.owns_ros = True
-            self.node = self.ros.create_node('dohyeon_gello_calibration_home')
+            self.node = self.ros.create_node('franka_lab_gello_calibration_home')
             deadline = time.monotonic()+cfg['discovery_wait_s']
             while time.monotonic() < deadline:
                 self.ros.spin_once(self.node, timeout_sec=.1)

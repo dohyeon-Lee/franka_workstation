@@ -250,7 +250,7 @@ def run(folder):
         rclpy.init(args=[])
         for sig in (signal.SIGTERM, signal.SIGINT):
             signal.signal(sig, stop)
-        node = rclpy.create_node('dohyeon_teleop_diagnostics_'+str(os.getpid()))
+        node = rclpy.create_node('franka_lab_teleop_diagnostics_'+str(os.getpid()))
         qos = QoSProfile(depth=500, reliability=ReliabilityPolicy.BEST_EFFORT)
         def subscribe(topic, cls):
             def record(msg, info):
@@ -271,7 +271,7 @@ def run(folder):
                       '/droid_ros/joint_velocities', '/droid_ros/cartesian_position', '/droid_ros/gripper_position'):
             subscribe(topic, Float64MultiArray)
         for topic in ('/droid_ros/action_enabled', '/gello/switch/record', '/gello/switch/success',
-                      '/gello/switch/failed', '/dohyeon/gello_cali/toggle_action', '/droid_ros/go_home'):
+                      '/gello/switch/failed', '/franka_lab/gello_cali/toggle_action', '/droid_ros/go_home'):
             subscribe(topic, Bool)
         for topic in ('/droid_ros/heartbeat', '/droid_ros/state_json', '/droid_ros/action_info_json',
                       '/droid_ros/timestamp_json'):

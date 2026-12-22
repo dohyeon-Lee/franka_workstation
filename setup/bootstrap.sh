@@ -51,7 +51,8 @@ echo '[1/5] System packages'
 sudo apt-get update
 sudo apt-get install build-essential ca-certificates curl ffmpeg libgl1 libglib2.0-0t64 \
     libqt5opengl5t64 libqt5svg5 libqt5xml5t64 libturbojpeg libusb-1.0-0 libyaml-0-2 \
-    openssh-client python3-yaml zstd
+    openssh-client python3-yaml zstd git
+/usr/bin/python3 setup/prepare_droid.py
 ./install.sh
 export CONDA_REGISTER_ENVS=false CONDA_PKGS_DIRS="$PWD/.cache/conda/pkgs"
 export PIP_CACHE_DIR="$PWD/.cache/pip" PYTHONNOUSERSITE=1

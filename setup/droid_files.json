@@ -1,0 +1,363 @@
+{
+  "droid/droid/__init__.py": {
+    "source": "droid/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "edits": []
+  },
+  "droid/droid/calibration/__init__.py": {
+    "source": "droid/calibration/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "edits": []
+  },
+  "droid/droid/calibration/calibration_utils.py": {
+    "source": "droid/calibration/calibration_utils.py",
+    "sha256": "3a1a847a91cc53a7cfe19a42cedbdd382cdb1d155c93562764eace7f53e66142",
+    "edits": [
+      [
+        15,
+        22,
+        [
+          "if hasattr(aruco, \"CharucoBoard_create\"):\n",
+          "    CHARUCO_BOARD = aruco.CharucoBoard_create(\n",
+          "        squaresX=CHARUCOBOARD_COLCOUNT,\n",
+          "        squaresY=CHARUCOBOARD_ROWCOUNT,\n",
+          "        squareLength=CHARUCOBOARD_CHECKER_SIZE,\n",
+          "        markerLength=CHARUCOBOARD_MARKER_SIZE,\n",
+          "        dictionary=ARUCO_DICT,\n",
+          "    )\n",
+          "else:\n",
+          "    CHARUCO_BOARD = aruco.CharucoBoard(\n",
+          "        (CHARUCOBOARD_COLCOUNT, CHARUCOBOARD_ROWCOUNT),\n",
+          "        CHARUCOBOARD_CHECKER_SIZE,\n",
+          "        CHARUCOBOARD_MARKER_SIZE,\n",
+          "        ARUCO_DICT,\n",
+          "    )\n"
+        ]
+      ],
+      [
+        24,
+        25,
+        [
+          "if hasattr(cv2.aruco, \"DetectorParameters_create\"):\n",
+          "    detector_params = cv2.aruco.DetectorParameters_create()\n",
+          "else:\n",
+          "    detector_params = cv2.aruco.DetectorParameters()\n"
+        ]
+      ]
+    ]
+  },
+  "droid/droid/camera_utils/__init__.py": {
+    "source": "droid/camera_utils/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "edits": []
+  },
+  "droid/droid/camera_utils/camera_readers/__init__.py": {
+    "source": "droid/camera_utils/camera_readers/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "edits": []
+  },
+  "droid/droid/camera_utils/camera_readers/zed_camera.py": {
+    "source": "droid/camera_utils/camera_readers/zed_camera.py",
+    "sha256": "fe2829e6455b5989f56500a6d683aed550aa0d8e4af2f502224955a8db508da6",
+    "edits": [
+      [
+        11,
+        11,
+        [
+          "    sl = None\n"
+        ]
+      ],
+      [
+        16,
+        19,
+        [
+          "    if sl is None:\n"
+        ]
+      ],
+      [
+        20,
+        20,
+        [
+          "    cameras = sl.Camera.get_device_list()\n"
+        ]
+      ],
+      [
+        30,
+        33,
+        [
+          "if sl is None:\n",
+          "    standard_params = {}\n",
+          "    advanced_params = {}\n",
+          "else:\n",
+          "    standard_params = dict(\n",
+          "        depth_minimum_distance=0.1,\n",
+          "        camera_resolution=sl.RESOLUTION.HD720,\n",
+          "        depth_stabilization=False,\n",
+          "        camera_fps=60,\n",
+          "        camera_image_flip=sl.FLIP_MODE.OFF,\n",
+          "    )\n"
+        ]
+      ],
+      [
+        34,
+        37,
+        [
+          "    advanced_params = dict(\n",
+          "        depth_minimum_distance=0.1,\n",
+          "        camera_resolution=sl.RESOLUTION.HD2K,\n",
+          "        depth_stabilization=False,\n",
+          "        camera_fps=15,\n",
+          "        camera_image_flip=sl.FLIP_MODE.OFF,\n",
+          "    )\n"
+        ]
+      ],
+      [
+        134,
+        134,
+        [
+          "        sl_params.open_timeout_sec = -1 # infinite attempts to open camera\n",
+          "\n",
+          "        # Disable depth computation unless depth/pointcloud is actually requested.\n",
+          "        # Without this the ZED SDK computes a depth map on every grab() even when\n",
+          "        # we never retrieve it, wasting GPU and adding latency.\n",
+          "        need_depth = getattr(self, \"depth\", False) or getattr(self, \"pointcloud\", False)\n",
+          "        if hasattr(sl.DEPTH_MODE, \"NONE\"):\n",
+          "            sl_params.depth_mode = sl.DEPTH_MODE.PERFORMANCE if need_depth else sl.DEPTH_MODE.NONE\n",
+          "\n"
+        ]
+      ],
+      [
+        138,
+        138,
+        [
+          "        # Match runtime depth flag to depth mode #\n",
+          "        if hasattr(self._runtime, \"enable_depth\"):\n",
+          "            self._runtime.enable_depth = need_depth\n",
+          "\n"
+        ]
+      ],
+      [
+        140,
+        141,
+        [
+          "        camera_configuration = self._cam.get_camera_information().camera_configuration\n",
+          "        self._native_resolution = (camera_configuration.resolution.width, camera_configuration.resolution.height)\n",
+          "        calib_params = camera_configuration.calibration_parameters\n"
+        ]
+      ],
+      [
+        155,
+        155,
+        [
+          "\n",
+          "    def get_native_resolution(self):\n",
+          "        return self._native_resolution\n"
+        ]
+      ],
+      [
+        204,
+        216,
+        [
+          "\n",
+          "        if self.depth:\n",
+          "            self._cam.retrieve_measure(self._left_depth, sl.MEASURE.DEPTH, resolution=self.zed_resolution)\n",
+          "            data_dict['depth'] = {\n",
+          "                self.serial_number + '_left': self._left_depth.get_data().copy(),\n",
+          "            }\n"
+        ]
+      ]
+    ]
+  },
+  "droid/droid/camera_utils/info.py": {
+    "source": "droid/camera_utils/info.py",
+    "sha256": "0a0133aa90a5285a0f2f7aef9ff1cc49e1d8f31d4f145b23b83518d2be973d74",
+    "edits": []
+  },
+  "droid/droid/camera_utils/recording_readers/mp4_reader.py": {
+    "source": "droid/camera_utils/recording_readers/mp4_reader.py",
+    "sha256": "b62bd9c6bb7771d4a33f9698567d0a9d138ee30c51fd3ce91ac3697c279b27dd",
+    "edits": []
+  },
+  "droid/droid/camera_utils/recording_readers/svo_reader.py": {
+    "source": "droid/camera_utils/recording_readers/svo_reader.py",
+    "sha256": "28173bcdc21902413371aac85b8e8544adc014717c7a72956409dd0155772f2e",
+    "edits": []
+  },
+  "droid/droid/camera_utils/wrappers/__init__.py": {
+    "source": "droid/camera_utils/wrappers/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "edits": []
+  },
+  "droid/droid/camera_utils/wrappers/multi_camera_wrapper.py": {
+    "source": "droid/camera_utils/wrappers/multi_camera_wrapper.py",
+    "sha256": "5157487a767f1eb04fa3c02bb06356ba88cd38a148b5ed2755b96846a1b26a17",
+    "edits": []
+  },
+  "droid/droid/camera_utils/wrappers/recorded_multi_camera_wrapper.py": {
+    "source": "droid/camera_utils/wrappers/recorded_multi_camera_wrapper.py",
+    "sha256": "6d0882d5387fa6d31e23cc54f740a636069f2783723d0e0746922359f94b2623",
+    "edits": []
+  },
+  "droid/droid/misc/pointcloud_utils.py": {
+    "source": "droid/misc/pointcloud_utils.py",
+    "sha256": "5b0c75f4be00b6b3f982214745c588c0ae481c0edf6b1da77f6f097a2fcee227",
+    "edits": []
+  },
+  "droid/droid/misc/server_interface.py": {
+    "source": "droid/misc/server_interface.py",
+    "sha256": "96cd9e38bb696abca86bde341aaf004f64ae1a86194f631f530df2aba12210fd",
+    "edits": [
+      [
+        41,
+        41,
+        [
+          "    def start_joint_impedance(self):\n",
+          "        return self.server.start_joint_impedance()\n",
+          "\n",
+          "    def is_running_policy(self):\n",
+          "        return bool(self.server.is_running_policy())\n",
+          "\n",
+          "    def terminate_current_policy(self):\n",
+          "        return self.server.terminate_current_policy()\n",
+          "\n"
+        ]
+      ]
+    ]
+  },
+  "droid/droid/misc/subprocess_utils.py": {
+    "source": "droid/misc/subprocess_utils.py",
+    "sha256": "05e06117b177b10f07626ccd27f198219bc9fe8ed38400581d6dfb1c4212854d",
+    "edits": []
+  },
+  "droid/droid/misc/time.py": {
+    "source": "droid/misc/time.py",
+    "sha256": "6b899d0e1478df7b67efb7e1f6df772b8d96f179e5f00007dce0c15b2108db1b",
+    "edits": []
+  },
+  "droid/droid/misc/transformations.py": {
+    "source": "droid/misc/transformations.py",
+    "sha256": "125b51eaa7014e0663d0405f2057939332d8b8e5caf8b74ba2783e8ae03b48fa",
+    "edits": []
+  },
+  "droid/droid/misc/version_control/1_0.json": {
+    "source": "droid/misc/version_control/1_0.json",
+    "sha256": "f64c400c3336c925114d142b8e204a31f0375993901163b158e419dd71b70c68",
+    "edits": []
+  },
+  "droid/droid/misc/version_control/1_1.json": {
+    "source": "droid/misc/version_control/1_1.json",
+    "sha256": "b347d663444276b7a2c796aa32ec1e4c19bde91f2d85bb22c08655a46e7315ec",
+    "edits": []
+  },
+  "droid/droid/misc/version_control/loader.py": {
+    "source": "droid/misc/version_control/loader.py",
+    "sha256": "6510151bddcfd6c0ca18ed108fe5523e52e8aaa53b3c6a22ded42898b9599c1a",
+    "edits": []
+  },
+  "droid/droid/robot_env.py": {
+    "source": "droid/robot_env.py",
+    "sha256": "9cf1df1a75c3c2ae8d467ec461526d4172ef30cb6c03f522d21f8b486ca65e35",
+    "edits": [
+      [
+        15,
+        16,
+        [
+          "    def __init__(self, action_space=\"cartesian_velocity\", gripper_action_space=None, camera_kwargs={}, do_reset=True, control_hz=10,\n",
+          "                 launch_robot_controller=True):\n"
+        ]
+      ],
+      [
+        30,
+        31,
+        [
+          "        self.control_hz = control_hz\n"
+        ]
+      ],
+      [
+        33,
+        33,
+        [
+          "            if not launch_robot_controller:\n",
+          "                raise ValueError('Reusing a controller requires the configured NUC backend')\n"
+        ]
+      ],
+      [
+        37,
+        38,
+        [
+          "            self._robot = ServerInterface(ip_address=nuc_ip, launch=launch_robot_controller)\n"
+        ]
+      ]
+    ]
+  },
+  "droid/droid/robot_ik/arm.py": {
+    "source": "droid/robot_ik/arm.py",
+    "sha256": "5a49a1de8fd47038430b522332ddfd80641125cd3d1376bace9da6a65f1c0970",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/fr3.xml": {
+    "source": "droid/robot_ik/franka/fr3.xml",
+    "sha256": "0bc089c91fc4393adaef758ee9e6557968c583c95b9c22eb5c3257ca64c4f39a",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/finger.obj": {
+    "source": "droid/robot_ik/franka/mesh/finger.obj",
+    "sha256": "36e2a173b1eb73aa5e9b15c764699e8f9b4cf1d2ce7677d8e6436355c66fcece",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/hand.obj": {
+    "source": "droid/robot_ik/franka/mesh/hand.obj",
+    "sha256": "3f6dcf2271ba7f488aba6f5f5665592c2a4e096d895787ba0cb404d7a39345ca",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/link0.obj": {
+    "source": "droid/robot_ik/franka/mesh/link0.obj",
+    "sha256": "776eeb3a652eeaba1201a53ae20bbfc452ef5745a859f3a390714864b1e8360d",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/link1.obj": {
+    "source": "droid/robot_ik/franka/mesh/link1.obj",
+    "sha256": "94ea6bfc2263010126b33e8b0eb97dd41c0e3c0f0ba6e39e36c2c20b0fe39446",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/link2.obj": {
+    "source": "droid/robot_ik/franka/mesh/link2.obj",
+    "sha256": "7e698dd71eb94a4919fe435de68c18f85d5971847275d380eb55efd173895f00",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/link3.obj": {
+    "source": "droid/robot_ik/franka/mesh/link3.obj",
+    "sha256": "f7c2656cf4d475ce44c6b04c56c76aefb8c7c447e186d976f6f07333bb512460",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/link4.obj": {
+    "source": "droid/robot_ik/franka/mesh/link4.obj",
+    "sha256": "354c97d595b3c03dc6beb16fbe7af71c7b09f4162a1c41aa479ead42950bb5f7",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/link5.obj": {
+    "source": "droid/robot_ik/franka/mesh/link5.obj",
+    "sha256": "7dc5e7693fbda4812bac37e92b21fe4549c885f318d62ec38fa9c7aa035d1764",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/link6.obj": {
+    "source": "droid/robot_ik/franka/mesh/link6.obj",
+    "sha256": "0fbae31edef5872a976ee06476a0759aaecae8c43f5d1af6a89ba90cd6b5ed2a",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/mesh/link7.obj": {
+    "source": "droid/robot_ik/franka/mesh/link7.obj",
+    "sha256": "6003b6fb92f55d0d63cc7cf560e1602367bcc3f2a873129d0839a57598305d7f",
+    "edits": []
+  },
+  "droid/droid/robot_ik/franka/panda.xml": {
+    "source": "droid/robot_ik/franka/panda.xml",
+    "sha256": "308e2bd74be147496116ad7e18a03283f7bf4a27b48ad860950efc63436f1d67",
+    "edits": []
+  },
+  "droid/droid/robot_ik/robot_ik_solver.py": {
+    "source": "droid/robot_ik/robot_ik_solver.py",
+    "sha256": "c32df1ea7e8c56fc32b8560c0a057892c505d1a05fa0a850540b50b6e964c57d",
+    "edits": []
+  }
+}

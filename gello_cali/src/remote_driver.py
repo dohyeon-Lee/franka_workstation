@@ -62,7 +62,7 @@ def demo_launch_command(settings, params_path, transport_path=None):
         'set -e',
         'init',
         'export ROS_LOG_DIR='+shlex.quote(str(Path(params_path).parent/'ros_logs')),
-        'export DOHYEON_SOURCE_HEALTH='+('1' if settings.get('diagnostics',{}).get('enabled',False) else '0'),
+        'export FRANKA_LAB_SOURCE_HEALTH='+('1' if settings.get('diagnostics',{}).get('enabled',False) else '0'),
         *(['export PYTHONPATH='+shlex.quote(str(transport_path))+':"${PYTHONPATH:-}"']
           if transport_path is not None else []),
         'export ROS_DOMAIN_ID='+str(settings['verification']['ros_domain_id']),
@@ -114,7 +114,7 @@ def run(settings, result):
 
     for sig in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, interrupted)
-    with tempfile.TemporaryDirectory(prefix='dohyeon_gello_') as temporary:
+    with tempfile.TemporaryDirectory(prefix='franka_lab_gello_') as temporary:
         config = Path(temporary)/'gello_params.yaml'
         private_params(base_path, config, runtime_result)
         profile=joint_profile(settings)

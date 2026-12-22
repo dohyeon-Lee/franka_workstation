@@ -36,7 +36,7 @@ def install(config):
     from copy import deepcopy
     from rclpy.publisher import Publisher
     from std_msgs.msg import Float64MultiArray
-    if getattr(Publisher, '_dohyeon_gripper_signal_installed', False):
+    if getattr(Publisher, '_franka_lab_gripper_signal_installed', False):
         raise RuntimeError('GELLO gripper conversion was installed twice')
     original = Publisher.publish
 
@@ -49,6 +49,6 @@ def install(config):
         return original(self, message)
 
     Publisher.publish = publish
-    Publisher._dohyeon_gripper_signal_installed = True
+    Publisher._franka_lab_gripper_signal_installed = True
     print('GELLO gripper: 0 / %g / 1 (open <= %g, closed >= %g)' % (
         config['middle_value'], config['open_threshold'], config['close_threshold']), file=sys.stderr, flush=True)

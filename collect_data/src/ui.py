@@ -235,7 +235,7 @@ class Window:
         from sensor_msgs.msg import CompressedImage
         from std_msgs.msg import Bool,Float64MultiArray,String
         self.ros=rclpy;rclpy.init(args=[])
-        self.node=rclpy.create_node('dohyeon_collection_viewer')
+        self.node=rclpy.create_node('franka_lab_collection_viewer')
         qos=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
         base=yaml.safe_load(Path(self.cfg['pipeline']['collector_config']).read_text())['lerobot_dataset_collector']['ros__parameters']
         base.update(self.cfg['collector'])

@@ -197,7 +197,7 @@ class CalibrationRuntime:
             if not rclpy.ok():
                 rclpy.init(args=[])
                 self.owns_ros = True
-            self.node = Node('dohyeon_cam_cali_runtime')
+            self.node = Node('franka_lab_cam_cali_runtime')
             # Discover an existing DROID control node before opening cameras or moving.
             deadline = time.monotonic() + self.config['runtime']['discovery_wait_s']
             while time.monotonic() < deadline:

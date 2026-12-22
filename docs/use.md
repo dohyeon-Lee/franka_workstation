@@ -1,6 +1,6 @@
 # Collect demonstrations
 
-Complete [workstation setup](install.md) and hardware checks first. Never run this copy alongside the original `Robot_Franka`. They use separate sessions and lock files.
+Complete [workstation setup](install.md) and hardware checks first. Never run this copy alongside another robot launcher. They use separate sessions and lock files.
 
 ## 1. Before starting
 
@@ -9,7 +9,7 @@ With the on-site operator, check the emergency stop, payload settings for the mo
 On the workstation, run the checks below.
 
 ```bash
-cd ~/dohyeon/franka_workstation
+cd ~/franka_workstation
 ./check_setup.sh
 ./check_posture.sh
 ```

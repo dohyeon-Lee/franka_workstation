@@ -14,14 +14,16 @@ The lab connects all four devices to a gigabit switch. Replace these examples wi
 
 | Device | Example address |
 |---|---|
-| Workstation | `192.168.0.101/24` and `172.16.0.1/24` |
-| Franka controller (C2) | `192.168.0.102` |
-| NUC | `192.168.0.103` |
-| GELLO PC | `172.16.0.3` |
+| Workstation | `192.168.50.101/24` and `10.42.0.1/24` |
+| Franka controller (C2) | `192.168.50.102` |
+| NUC | `192.168.50.103` |
+| GELLO PC | `10.42.0.3` |
 
 After installation, register the workstation's SSH public key on both remote accounts. Keep passwords and private keys outside the repository.
 
 ## 3. Configure this workstation
+
+Full installation fetches the pinned DROID revision with Git. For an existing environment, install Git and prepare the files once as shown below. To use a local Git checkout offline, add `--source ~/droid` to the preparation command.
 
 On a fresh clone, copy the template and edit the local file.
 
@@ -36,7 +38,7 @@ nano config.yaml
 | `wrist_serial`, `external_serial` | Two different ZED serial numbers as quoted strings. `99999999` is reserved. |
 | `workstation_env`, `conda_root` | New environment path for `--full` and the Miniconda base directory. Keep the defaults on a fresh PC. |
 | `ssh_identity` | Path to the workstation's private key |
-| `nuc_root` | NUC directory containing `start_server.sh`. Use `/home/droid/franka_nuc` for a new installation or `/home/droid/dohyeon` for the original lab server. |
+| `nuc_root` | NUC directory containing `start_server.sh`. Use `/home/robot/franka_nuc` for a new installation. |
 | `nuc_conda`, `gello_workspace` | Absolute paths on the respective remote machines |
 | IP addresses, usernames, `ros_domain` | Match the actual devices and ROS domain |
 
@@ -60,6 +62,7 @@ Downloads are cached under `.cache/`. If a download fails after environment crea
 Set `workstation_env` to the existing Python 3.10 environment containing `opt/ros/humble/setup.bash`. The system Python needs PyYAML. Run the following to regenerate settings and check the local runtime without connecting to devices.
 
 ```bash
+python3 setup/prepare_droid.py
 ./install.sh
 ./install.sh --check
 ./install.sh --verify
@@ -69,7 +72,7 @@ The installer overwrites generated files under `.local/`, DROID's `parameters.py
 
 ## Switch environments
 
-Keep the current environment and checkout intact until the new one passes an on-site collection test. Only switch between sessions, with the robot stopped and both programs closed. The following steps apply to `franka_workstation`. The original `Robot_Franka` launcher has its own environment and remains a separate fallback.
+Keep the current environment and checkout intact until the new one passes an on-site collection test. Only switch between sessions, with the robot stopped and both programs closed. The following steps apply to `franka_workstation`.
 
 1. Open a fresh terminal in the workstation repository. Run `./install.sh --check` to confirm that your templates match the generated settings. Back up your config with `cp -n config.yaml .local/config.before-upgrade.yaml`. If that backup already exists, verify that it is the one you want before proceeding.
 2. Edit only `workstation_env` in `config.yaml`. For a prebuilt candidate on the lab PC, use `"~/miniconda3/envs/franka_workstation"`. Run `./install.sh` followed by `./install.sh --verify`. For a new environment on another PC, choose an unused directory and run `./install.sh --full` instead.

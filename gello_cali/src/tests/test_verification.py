@@ -325,14 +325,14 @@ class BackendReuseTests(unittest.TestCase):
             def reset(inner):
                 raise AssertionError('must not HOME or open gripper')
         server = Mock()
-        scope = {'Base': Base, 'np': np, 'nuc_ip': '192.168.0.127', 'ServerInterface': server,
+        scope = {'Base': Base, 'np': np, 'nuc_ip': '192.168.50.127', 'ServerInterface': server,
                  'MultiCameraWrapper': Mock(), 'load_calibration_info': lambda: {}, 'camera_type_dict': {}}
         exec(compile(module, str(path), 'exec'), scope)
         scope['RobotEnv'](do_reset=False, launch_robot_controller=False)
-        server.assert_called_once_with(ip_address='192.168.0.127', launch=False)
+        server.assert_called_once_with(ip_address='192.168.50.127', launch=False)
         server.reset_mock()
         scope['RobotEnv'](do_reset=False)  # Existing commands retain their default behavior.
-        server.assert_called_once_with(ip_address='192.168.0.127', launch=True)
+        server.assert_called_once_with(ip_address='192.168.50.127', launch=True)
 
 
 if __name__ == '__main__':

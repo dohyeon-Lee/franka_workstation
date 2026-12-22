@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+/usr/bin/python3 "$(dirname "$0")/prepare_droid.py" --check || exit 1
 set -eo pipefail
 cd "$(dirname "$0")/.."
 source ./activate.sh

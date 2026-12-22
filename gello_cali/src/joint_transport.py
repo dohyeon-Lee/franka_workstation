@@ -30,7 +30,7 @@ import time
 import atexit
 
 def _install_gello_joint_qos():
-    if getattr(Node, '_dohyeon_joint_qos_installed', False):
+    if getattr(Node, '_franka_lab_joint_qos_installed', False):
         return
     original_pub = Node.create_publisher
     original_sub = Node.create_subscription
@@ -62,7 +62,7 @@ def _install_gello_joint_qos():
                     entry = dict(health, wall_ns=time.time_ns(), monotonic_ns=time.monotonic_ns())
                     print('[GELLO SOURCE HEALTH] '+json.dumps(entry),file=sys.stderr,flush=True)
             reporter = threading.Thread(target=report, daemon=True)
-            if os.environ.get('DOHYEON_SOURCE_HEALTH','1')=='1':
+            if os.environ.get('FRANKA_LAB_SOURCE_HEALTH','1')=='1':
                 reporter.start()
             def stop_reporter():
                 stopped.set()
@@ -75,7 +75,7 @@ def _install_gello_joint_qos():
         return original_sub(self, msg_type, topic, callback, qos() if selected(msg_type, topic) else qos_profile, *args, **kwargs)
     Node.create_publisher = publisher
     Node.create_subscription = subscriber
-    Node._dohyeon_joint_qos_installed = True
+    Node._franka_lab_joint_qos_installed = True
 
 _install_gello_joint_qos()
 '''

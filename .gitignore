@@ -111,3 +111,13 @@ __pycache__/
 /gello_cali/config.yaml
 /cam_cali/config.yaml
 /cam_cali/cam_match/config.yaml
+
+# Generated from upstream. Keep local builds and private keys out of Git.
+*.pem
+*.key
+.env*
+.ssh/
+/droid/droid/*
+!/droid/droid/camera_utils/
+/droid/droid/camera_utils/*
+!/droid/droid/camera_utils/recording_metadata.py

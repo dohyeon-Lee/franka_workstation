@@ -5,7 +5,7 @@ def install():
     import numpy as np
     from lerobot.datasets import compute_stats
 
-    if getattr(compute_stats._validate_stat_value, '_dohyeon_camera_size_fix', False):
+    if getattr(compute_stats._validate_stat_value, '_franka_lab_camera_size_fix', False):
         return
     original = compute_stats._validate_stat_value
 
@@ -20,5 +20,5 @@ def install():
             return
         return original(value, key, feature_key)
 
-    validate._dohyeon_camera_size_fix = True
+    validate._franka_lab_camera_size_fix = True
     compute_stats._validate_stat_value = validate

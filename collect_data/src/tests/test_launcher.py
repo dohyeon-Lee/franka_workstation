@@ -16,7 +16,7 @@ import yaml
 
 SRC=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(SRC))
-spec=importlib.util.spec_from_file_location('dohyeon_collection_launcher',SRC/'main.py')
+spec=importlib.util.spec_from_file_location('franka_lab_collection_launcher',SRC/'main.py')
 launcher=importlib.util.module_from_spec(spec)
 sys.modules[spec.name]=launcher
 spec.loader.exec_module(launcher)

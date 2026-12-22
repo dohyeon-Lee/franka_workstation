@@ -1,17 +1,18 @@
+# Examples only. Replace addresses, accounts and paths with your own.
 # Use the C2 address from Franka Desk.
-franka_ip: "192.168.0.102"
-nuc_ip: "192.168.0.103"
-nuc_user: "droid"
+franka_ip: "192.168.50.102"
+nuc_ip: "192.168.50.103"
+nuc_user: "robot"
 conda_root: "~/miniconda3"
-workstation_ip: "192.168.0.101"
-gello_ip: "172.16.0.3"
-gello_user: "jellyho"
+workstation_ip: "192.168.50.101"
+gello_ip: "10.42.0.3"
+gello_user: "gello_user"
 ros_domain: 1
 ssh_identity: "~/.ssh/id_ed25519"
 # Absolute paths on the remote machines
-nuc_root: "/home/droid/franka_nuc"
-nuc_conda: "/home/droid/miniconda3"
-gello_workspace: "/home/jellyho/workspace"
+nuc_root: "/home/robot/franka_nuc"
+nuc_conda: "/home/robot/miniconda3"
+gello_workspace: "/home/gello_user/workspace"
 # Choose a new path for --full. For config-only setup, use your existing Python 3.10 and ROS 2 Humble environment.
 workstation_env: "~/miniconda3/envs/franka_workstation"
 robot_serial: ""

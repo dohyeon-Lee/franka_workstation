@@ -1,5 +1,7 @@
 # Franka Workstation
 
+> Release candidate. Review [third-party terms](THIRD_PARTY.md) before redistribution. Use a separate checkout and replace the example network and account settings.
+
 Collect Franka FR3 demonstrations with GELLO and two ZED cameras. Run the control server separately on the NUC using `franka_nuc`.
 
 ## First-time setup
@@ -12,7 +14,7 @@ nano config.yaml
 ./install.sh --full
 ```
 
-Use a **new** environment path for `--full`. For an existing working environment, run `./install.sh` and then `./install.sh --verify`. Neither command starts the robot. See [Switch environments](docs/install.md#switch-environments) before changing a working installation.
+Use a **new** environment path for `--full`. For an existing working environment, run `python3 setup/prepare_droid.py`, `./install.sh` and then `./install.sh --verify`. None of these commands starts the robot. See [Switch environments](docs/install.md#switch-environments) before changing a working installation.
 
 ## Daily use
 
@@ -27,7 +29,7 @@ Follow [Collect demonstrations](docs/use.md) for pre-start checks, recording, sa
 | `gello_cali/` | GELLO calibration and alignment checks |
 | `cam_cali/` | ChArUco calibration and evaluation |
 | `collect_data/` | Session launcher, UI, video and state recording |
-| `droid/` | DROID and ROS 2 sources for collection |
+| `droid/` | ROS 2 integration and locally prepared DROID files |
 | `datasets/` | Local calibration results and sessions, excluded from Git |
 
 For NUC access, follow [Set up NUC SSH access](docs/install.md#set-up-nuc-ssh-access).

@@ -24,7 +24,7 @@ class JointTransportTests(unittest.TestCase):
 from std_msgs.msg import Bool,Float64MultiArray
 from rclpy.qos import ReliabilityPolicy
 rclpy.init()
-node=rclpy.create_node('dohyeon_joint_qos_test')
+node=rclpy.create_node('franka_lab_joint_qos_test')
 try:
     pub=node.create_publisher(Float64MultiArray,'/gello/joint_command',10)
     sub=node.create_subscription(Float64MultiArray,'/gello/joint_command',lambda msg:None,10)

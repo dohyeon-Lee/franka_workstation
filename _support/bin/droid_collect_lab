@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 set -e
-_dohyeon_entry_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
-source "$_dohyeon_entry_root/activate.sh"
+_franka_lab_entry_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+source "$_franka_lab_entry_root/activate.sh"
 exec "$CONDA_PREFIX/bin/python" "$DROID_REPO_ROOT/ros2/droid_robot_env/droid_robot_env/lerobot_dataset_collector_node.py" "$@"

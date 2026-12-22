@@ -18,7 +18,7 @@ from robot_home import acquire_control_lock
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_ROOT = ROOT.parent
-TOGGLE_TOPIC = '/dohyeon/gello_cali/toggle_action'
+TOGGLE_TOPIC = '/franka_lab/gello_cali/toggle_action'
 
 
 def validate_verification(cfg):
@@ -179,7 +179,7 @@ class Child:
 def make_monitor(ros, state):
     from std_msgs.msg import Bool, Float64MultiArray
     from joint_transport import joint_qos
-    node = ros.create_node('dohyeon_gello_calibration_verification')
+    node = ros.create_node('franka_lab_gello_calibration_verification')
     toggle = node.create_publisher(Bool, TOGGLE_TOPIC, 10)
     def record(msg):
         if state.accept_button(msg.data):

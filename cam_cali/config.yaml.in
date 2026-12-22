@@ -11,8 +11,8 @@ board:
   legacy_pattern: false
 wrist_camera: wrist_left
 external_camera: side_view_1_left
-metadata_topic: /dohyeon/cam_cali/camera_calibration
-image_topic_prefix: /dohyeon/cam_cali/camera
+metadata_topic: /franka_lab/cam_cali/camera_calibration
+image_topic_prefix: /franka_lab/cam_cali/camera
 output_root: ../datasets/calibration/camera_sessions
 calibration_file: ../droid/droid/calibration/calibration_info.json
 min_charuco_corners: 20

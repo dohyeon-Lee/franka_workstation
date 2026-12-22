@@ -45,7 +45,7 @@ def sample_ready(packet, history, config):
 
 class Observer(Node):
     def __init__(self, config):
-        super().__init__('dohyeon_camera_calibration_observer')
+        super().__init__('franka_lab_camera_calibration_observer')
         self.config = config
         self.cache_lock = threading.RLock()
         self.packets = OrderedDict()
