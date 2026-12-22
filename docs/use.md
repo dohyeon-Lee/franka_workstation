@@ -61,3 +61,9 @@ python collect_data/verify_dataset.py datasets/test_demo/failure/lerobot
 ```
 
 This read-only check decodes both videos and checks frame counts, timestamps, state, action, and labels. A failure label describes the task outcome. The command exits with an error for inconsistent data. Review the JSON report for repeated camera timestamps, gripper values outside [0, 1], and calibration status before training.
+
+### Gripper state
+
+The NUC uses an 80 mm command range. In new recordings, 0 means open (80–85 mm), 0.5 means 40 mm, and 1 means closed. The recorder applies this limit to all four gripper entries in the 24-value state and their individual observation fields. Actions and live control are unchanged.
+
+Older demos may contain values down to −0.0625 at full opening. Use a new dataset name to keep recording conventions separate.

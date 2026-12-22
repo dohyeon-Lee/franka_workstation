@@ -1,5 +1,33 @@
 """Route the unchanged frame serializer into independent outcome datasets."""
 import json
+import math
+
+
+# The NUC reports 1 - width / 80 mm. The Robotiq can open to 85 mm.
+MIN_GRIPPER = 1 - 85 / 80
+GRIPPER_FIELDS = {'joint_positions': 8, 'joint_velocities': 8,
+                  'cartesian_position': 7, 'gripper_position': 1}
+
+
+def recording_step(step):
+    """Saturate physical overtravel only in the saved DROID observation."""
+    states = step['states']
+    if 'gripper_position' not in states:
+        return step
+    saved = states.copy()
+    for field, size in GRIPPER_FIELDS.items():
+        if field not in states:
+            continue
+        values = states[field]
+        if len(values) != size:
+            raise ValueError(f'Expected {size} entries for {field}')
+        grip = values[-1]
+        # Allow float32 rounding at both endpoints. Do not mask bad telemetry.
+        if not math.isfinite(grip) or not MIN_GRIPPER - 1e-6 <= grip <= 1 + 1e-6:
+            raise ValueError(f'Invalid gripper reading in {field}: {grip}')
+        if grip < 0 or grip > 1:
+            saved[field] = [*values[:-1], min(1.0, max(0.0, grip))]
+    return dict(step, states=saved)
 
 
 def split_collector_class(base_class):
@@ -15,7 +43,8 @@ def split_collector_class(base_class):
             return base_class._create_lerobot_dataset(self,steps)
 
         def save(self,steps,success):
-            result=base_class._save_lerobot_episode(self,steps,success)
+            frames = [recording_step(step) for step in steps]
+            result = base_class._save_lerobot_episode(self, frames, success)
             # Finish Parquet footers and metadata before the queue acknowledges
             # success and removes its raw recovery file. Reopen on the next
             # episode so the library advances file indices safely.

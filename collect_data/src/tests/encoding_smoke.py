@@ -87,6 +87,11 @@ def main():
             'states':{'joint_positions':[0.]*8,'joint_velocities':[0.]*8,
                       'cartesian_position':[0.]*7,'gripper_position':[0.]},
             'images':images,'image_encodings':{key:'bgr8' for key in keys},'camera_metadata':metadata})
+    from outcome_storage import recording_step
+    for step in steps:
+        for values in step['states'].values():
+            values[-1] = -0.062500015
+    steps = [recording_step(step) for step in steps]
     errors=[];started=time.monotonic()
     def save():
         try:collector._save_lerobot_episode(steps,True)
@@ -114,6 +119,9 @@ def main():
         assert 'observation.camera_extrinsics_ee.wrist_left' in info['features']
     import pyarrow.parquet as pq
     table=pq.read_table(next((root/'data').rglob('*.parquet')))
+    assert np.all(np.asarray(table['observation.state'].to_pylist())[:, [7, 15, 22, 23]] == 0)
+    for key in collector.state_keys:
+        assert np.all(np.asarray(table['observation.' + key].to_pylist()).reshape(args.frames, -1)[:, -1] == 0)
     for field in ['action','observation.joint_positions','observation.camera_intrinsics.wrist_left',
                   'observation.camera_stamp_ns.side_view_1_left']:
         assert len(table[field])==args.frames

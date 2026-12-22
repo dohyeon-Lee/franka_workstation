@@ -19,7 +19,7 @@ gripper_signal:
   # 0 is released, 1 is fully squeezed. Hold the middle gap outside the two 5% end zones.
   open_threshold: 0.05
   close_threshold: 0.95
-  middle_value: 0.5  # Target gap of about 42.5 mm on an 85 mm gripper.
+  middle_value: 0.5  # Target gap of 40 mm on the NUC command scale.
 
 encoding:
   # Keep parallel encoding and avoid inheriting ROS and PyAV locks through fork.
