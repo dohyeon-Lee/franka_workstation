@@ -36,7 +36,7 @@ nano config.yaml
 | `wrist_serial`, `external_serial` | Two different ZED serial numbers as quoted strings. `99999999` is reserved. |
 | `workstation_env`, `conda_root` | New environment path for `--full` and the Miniconda base directory. Keep the defaults on a fresh PC. |
 | `ssh_identity` | Path to the workstation's private key |
-| `nuc_root` | NUC directory containing `start_server.sh`. Use `/home/droid/dohyeon/franka_nuc` for a new installation or `/home/droid/dohyeon` for the original lab server. |
+| `nuc_root` | NUC directory containing `start_server.sh`. Use `/home/droid/franka_nuc` for a new installation or `/home/droid/dohyeon` for the original lab server. |
 | `nuc_conda`, `gello_workspace` | Absolute paths on the respective remote machines |
 | IP addresses, usernames, `ros_domain` | Match the actual devices and ROS domain |
 
