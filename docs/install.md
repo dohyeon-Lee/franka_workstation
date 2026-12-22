@@ -32,15 +32,19 @@ cp -n config.example.yaml config.yaml
 nano config.yaml
 ```
 
+Edit `config.yaml`. The `-n` option keeps an existing file unchanged. Fill in `robot_serial`, `wrist_serial`, and `external_serial`. Check the IP addresses, SSH accounts, paths, and ROS domain against your setup.
+
+Keep the template unchanged. Enter values inside the quotes. In Nano, press **Ctrl+O**, **Enter**, then **Ctrl+X** to save and exit.
+
 | Setting | What to enter |
 |---|---|
 | `robot_serial` | FR3 serial number |
 | `wrist_serial`, `external_serial` | Two different ZED serial numbers as quoted strings. `99999999` is reserved. |
 | `workstation_env`, `conda_root` | New environment path for `--full` and the Miniconda base directory. Keep the defaults on a fresh PC. |
 | `ssh_identity` | Path to the workstation's private key |
-| `nuc_root` | NUC directory containing `start_server.sh`. Use `/home/robot/franka_nuc` for a new installation. |
+| `nuc_root` | NUC directory containing `start_server.sh`. For example, use `/home/robot/franka_nuc` if the NUC account is `robot`. |
 | `nuc_conda`, `gello_workspace` | Absolute paths on the respective remote machines |
-| IP addresses, usernames, `ros_domain` | Match the actual devices and ROS domain |
+| `franka_ip`, `nuc_ip`, `workstation_ip`, `gello_ip`, `nuc_user`, `gello_user`, `ros_domain` | Match the actual devices and ROS domain |
 
 ## 4. Install or update settings
 

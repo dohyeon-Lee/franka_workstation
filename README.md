@@ -11,6 +11,11 @@ On a new Ubuntu 24.04 workstation, connect to the internet and check `nvidia-smi
 ```bash
 cp -n config.example.yaml config.yaml
 nano config.yaml
+```
+
+Edit `config.yaml`. The `-n` option keeps an existing file unchanged. Fill in `robot_serial`, `wrist_serial`, and `external_serial`. Check the IP addresses, SSH accounts, paths, and ROS domain against your setup. Save and exit before installing.
+
+```bash
 ./install.sh --full
 ```
 
