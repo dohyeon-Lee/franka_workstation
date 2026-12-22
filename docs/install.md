@@ -56,3 +56,14 @@ ssh -F .local/ssh_config gello hostname
 ```
 
 실제 장비별 GELLO 보정은 별도입니다. 새 복제본은 보정 파일을 포함하지 않습니다. 기존 시스템과 같은 장비라면 보정 담당자가 일련번호, 마운트, 드라이버와 오프셋을 확인한 뒤 해당 장비의 검증된 결과만 사용합니다. GELLO 보정 경로는 datasets/calibration/gello_calibration.json입니다. 카메라 보정 경로는 droid/droid/calibration/calibration_info.json입니다. 카메라 외부 보정 없이 수집하는 경우 후자는 없어도 됩니다.
+
+## NUC 공개키 등록
+
+NUC에서 먼저 SSH 서버를 준비하고 콘솔에 출력되는 호스트 키 지문을 확인합니다. 워크스테이션에서 config.yaml의 nuc_ip, nuc_user, ssh_identity를 확인하고 아래 명령을 실행합니다.
+
+```bash
+./install.sh
+./install.sh --ssh-nuc
+```
+
+지정한 키 쌍이 없으면 OpenSSH가 새 Ed25519 키를 만들고 암호 문구를 묻습니다. 기존 키를 덮어쓰지 않습니다. 처음 접속할 때 NUC에서 확인한 호스트 지문과 일치하는 경우에만 진행합니다. 계정 암호 입력은 터미널에서 직접 합니다. 공개키만 등록하고 BatchMode로 NUC의 호스트 이름을 확인합니다. 암호 문구를 썼다면 로그인 세션의 ssh-agent에 해당 키를 등록해야 자동 접속할 수 있습니다. GELLO는 별도 등록 대상입니다.

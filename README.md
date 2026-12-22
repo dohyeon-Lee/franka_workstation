@@ -16,3 +16,5 @@ GELLO와 두 대의 ZED 카메라를 이용한 FR3 데모 수집용 저장소입
 | datasets/ | 장비별 보정 결과와 세션 데이터. Git 제외 |
 
 기존 Robot_Franka의 수집 경로를 분리했습니다. 업로드, 변환, 정책 추론 도구는 원본에 있습니다. 새 장비와 실기 검증은 남아 있습니다.
+
+NUC 공개키 등록은 [설치 문서](docs/install.md)의 `./install.sh --ssh-nuc` 절차를 따릅니다.
