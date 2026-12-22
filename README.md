@@ -4,6 +4,8 @@
 
 Collect Franka FR3 demonstrations with GELLO and two ZED cameras. Run the control server separately on the NUC using `franka_nuc`.
 
+This project uses an existing GELLO PC. Get its wired IP, login name, and workspace path from the lab operator before setup.
+
 ## First-time setup
 
 On a new Ubuntu 24.04 workstation, connect to the internet and check `nvidia-smi`. Follow the [installation guide](docs/install.md) for the required device settings.
@@ -37,4 +39,4 @@ Follow [Collect demonstrations](docs/use.md) for pre-start checks, recording, sa
 | `droid/` | ROS 2 integration and locally prepared DROID files |
 | `datasets/` | Local calibration results and sessions, excluded from Git |
 
-For NUC access, follow [Set up NUC SSH access](docs/install.md#set-up-nuc-ssh-access).
+For SSH access, follow [Set up NUC SSH access](docs/install.md#set-up-nuc-ssh-access) and [Connect the existing GELLO PC](docs/install.md#connect-the-existing-gello-pc).

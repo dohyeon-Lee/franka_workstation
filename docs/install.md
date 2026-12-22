@@ -5,7 +5,7 @@ Run these commands in the workstation repository as your normal user. Keep colle
 ## 1. Prepare the machines
 
 - **Workstation** — Use Ubuntu 24.04 x86_64, internet over Wi-Fi or Ethernet, sudo access, and an NVIDIA GPU with a working driver compatible with CUDA 12.8. Run `nvidia-smi` first. The installer leaves the GPU driver and network interfaces unchanged.
-- **GELLO PC** — Install ROS 2 Humble and `gello_driver`. Verify that `init` loads the environment in an interactive remote Bash shell.
+- **GELLO PC** — Use the existing lab PC with ROS 2 Humble, `gello_driver`, and the interactive Bash command `init` already configured. This guide covers workstation access only.
 - **NUC** — Follow the installation guide in `franka_nuc`. The current NUC server uses ZeroRPC and Polymetis over gRPC. It does not require ROS 2.
 
 ## 2. Check the network
@@ -18,6 +18,8 @@ The lab connects all four devices to a gigabit switch. Replace these examples wi
 | Franka controller (C2) | `192.168.50.102` |
 | NUC | `192.168.50.103` |
 | GELLO PC | `10.42.0.3` |
+
+The workstation needs a wired address on the GELLO subnet as well as the robot LAN. In this example, keep `workstation_ip` set to `192.168.50.101` and configure `10.42.0.1/24` as an additional address on the workstation Ethernet connection. Use the actual lab subnet and a unique address. The installer does not configure Ethernet.
 
 After installation, register the workstation's SSH public key on both remote accounts. Keep passwords and private keys outside the repository.
 
@@ -102,6 +104,38 @@ Start the SSH server on the NUC and obtain the host key fingerprint from its con
 If the key pair is missing, OpenSSH creates an Ed25519 key and asks for a passphrase. Existing keys are preserved. On first connection, proceed only if the fingerprint matches the NUC console. Enter the account password in the terminal. The helper registers only the public key and checks the NUC hostname in batch mode.
 
 If you chose a passphrase, load the key into your login session's `ssh-agent` for unattended login. Register the GELLO key separately.
+
+## Connect the existing GELLO PC
+
+Use the wired IP from the lab operator. If you have a console on the GELLO PC, check the values there with `ip -br -4 addr`, `whoami`, and `realpath ~/workspace`. Use the Ethernet address without the subnet suffix. Ignore Docker and loopback addresses.
+
+| Workstation `config.yaml` field | Example only | Meaning |
+|---|---|---|
+| `gello_ip` | `"10.42.0.3"` | GELLO PC Ethernet address |
+| `gello_user` | `"gello_user"` | SSH account on that PC |
+| `gello_workspace` | `"/home/gello_user/workspace"` | Absolute directory containing `ros2_ws` |
+| `ros_domain` | `1` | ROS domain used by the workstation and remote driver |
+
+After editing `config.yaml`, run `./install.sh` on the workstation to refresh the local SSH aliases. Check the resolved address and route from the repository root.
+
+```bash
+ip=$(ssh -G -F .local/ssh_config gello 2>/dev/null | awk '$1=="hostname"{print $2}')
+ip route get "$ip"
+```
+
+Check that the route uses the wired interface and a source address on the GELLO subnet. After the NUC key setup above, register the same workstation public key once if needed. Verify the GELLO host fingerprint with the operator before accepting it.
+
+```bash
+key=$(ssh -G -F .local/ssh_config gello 2>/dev/null | awk '$1=="identityfile"{print $2}')
+ssh-copy-id -i "$key.pub" -F .local/ssh_config gello
+```
+
+Verify access without starting the driver. The first command should print the GELLO login name and wired IP. The second checks both remote machines and the GELLO driver package.
+
+```bash
+ssh -F .local/ssh_config -o BatchMode=yes gello 'whoami && ip -br -4 addr'
+./check_setup.sh
+```
 
 ## 5. Verify device setup
 
