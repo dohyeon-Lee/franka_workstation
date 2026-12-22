@@ -18,14 +18,31 @@ CONFIG = Path(__file__).resolve().parents[1] / 'config.yaml'
 
 
 class CameraMatchTests(unittest.TestCase):
-    def test_default_exact_training_episode(self):
+    def test_missing_reference_is_actionable(self):
         config = load_config(CONFIG)
-        image, meta = load_reference(config['dataset'], CONFIG.parent)
-        self.assertEqual((meta['episode'], meta['frame']), (18, 0))
-        self.assertEqual(image.shape, (180, 320, 3))
-        config['dataset']['episode_index'] = 13
-        with self.assertRaisesRegex(ValueError, 'ep18'):
-            load_reference(config['dataset'], CONFIG.parent)
+        with tempfile.TemporaryDirectory() as directory:
+            settings = dict(config['dataset'], root=directory)
+            with self.assertRaisesRegex(ValueError, 'dataset.root'):
+                load_reference(settings, CONFIG.parent)
+
+    def test_manifest_episode_and_real_decoding(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi',
+                            '-i', 'color=size=320x180:rate=15', '-frames:v', '2',
+                            '-c:v', 'mpeg4', str(root / 'test.mp4')], check=True)
+            manifest = dict(episode_index=18, fps=15, frames=2,
+                            videos={'external': {'file': 'test.mp4'}})
+            (root / 'manifest.json').write_text(json.dumps(manifest))
+            settings = dict(root='.', episode_index=18, frame_index=0,
+                            video_key='observation.images.image')
+            image, meta = load_reference(settings, root)
+            self.assertEqual((meta['episode'], meta['frame']), (18, 0))
+            self.assertEqual(image.shape, (180, 320, 3))
+            settings['episode_index'] = 13
+            with self.assertRaisesRegex(ValueError, 'ep18'):
+                load_reference(settings, root)
 
     def test_v3_shared_video_episode_offset(self):
         with tempfile.TemporaryDirectory() as directory:

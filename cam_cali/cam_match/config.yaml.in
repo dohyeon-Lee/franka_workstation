@@ -2,12 +2,11 @@
 # Close other collection and evaluation programs. Franka moves to HOME at startup.
 dataset:
   # Use an absolute path or a path relative to config.yaml.
-  # Default: downloaded coffee episode 18 used for single-episode training.
-  # A LeRobot dataset root with meta/info.json also works.
-  root: ../../skillVLA_inference/.cache/reference_demo/ep18
-  episode_index: 18
-  frame_index: 0  # Display this frame as a still.
-  video_key: observation.images.image  # Original recordings use observation.images.side_view_1_left.
+  # Point to a local LeRobot dataset before using Camera Match.
+  root: ../../datasets/reference/lerobot
+  episode_index: 0
+  frame_index: 0
+  video_key: observation.images.side_view_1_left
 
 camera:
   name: side_view_1_left  # External camera. DROID provides the serial number.

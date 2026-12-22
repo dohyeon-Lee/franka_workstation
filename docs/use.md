@@ -50,3 +50,14 @@ End recording and wait for the HOME move and pending saves to finish. Select **S
 Under `datasets/<dataset_name>/`, open `success/lerobot/` or `failure/lerobot/`. Check counts in `meta/info.json` and per-episode calibration status in `meta/camera_calibration/`.
 
 If a session fails, keep the NUC logs and the session's `ui.log`, `collector.log`, and `teleop.log` under `datasets/collection_sessions/`. Preserve any files in `pending_saves`.
+
+## 5. Verify a saved demo
+
+From the repository root, replace the example path with the split you saved.
+
+```bash
+source ./activate.sh
+python collect_data/verify_dataset.py datasets/test_demo/failure/lerobot
+```
+
+This read-only check decodes both videos and checks frame counts, timestamps, state, action, and labels. A failure label describes the task outcome. The command exits with an error for inconsistent data. Review the JSON report for repeated camera timestamps, gripper values outside [0, 1], and calibration status before training.

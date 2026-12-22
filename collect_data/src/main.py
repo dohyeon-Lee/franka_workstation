@@ -61,7 +61,7 @@ def load_config(path):
         value = Path(pipeline[key]).expanduser()
         pipeline[key] = str((path.parent/value).resolve())
         if not Path(pipeline[key]).is_relative_to(PRIVATE_ROOT.resolve()):
-            raise ValueError('pipeline.'+key+' must stay inside Dohyeon workspace')
+            raise ValueError('pipeline.'+key+' must stay inside the workstation repository')
     for key in ('gello_config', 'collector_source', 'collector_config'):
         if not Path(pipeline[key]).is_file():
             raise FileNotFoundError(pipeline[key])
@@ -101,7 +101,7 @@ def load_config(path):
     if overlay['enabled']:
         value=(path.parent/Path(overlay['eval_config'])).resolve()
         if not value.is_relative_to(PRIVATE_ROOT.resolve()) or not value.is_file():
-            raise ValueError('ui.eef_overlay.eval_config must be an existing Dohyeon config')
+            raise ValueError('ui.eef_overlay.eval_config must be an existing workstation configuration')
         overlay['eval_config']=str(value)
     original = yaml.safe_load(Path(pipeline['collector_config']).read_text())
     params = original['lerobot_dataset_collector']['ros__parameters']

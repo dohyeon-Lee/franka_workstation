@@ -18,7 +18,11 @@ def inside(root, relative):
 
 
 def lerobot_video(root, episode, key):
-    info = json.loads((root / 'meta/info.json').read_text())
+    info_file = root / 'meta/info.json'
+    if not info_file.is_file():
+        raise ValueError(f'Missing reference dataset at {root}. Set dataset.root in '
+                         'cam_cali/cam_match/config.yaml.in and rerun ./install.sh.')
+    info = json.loads(info_file.read_text())
     parquet = sorted((root / 'meta/episodes').rglob('*.parquet'))
     row = None
     if parquet:

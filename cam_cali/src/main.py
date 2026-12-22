@@ -24,13 +24,6 @@ PRIVATE_ROOT = ROOT.parent.resolve()
 
 def private_path(path):
     path = Path(path).expanduser().resolve()
-    # Archived calibration results/configs retain their original capture paths.
-    # Resolve those paths after the workspace move without modifying raw data.
-    legacy_root = PRIVATE_ROOT.parent
-    if not path.is_relative_to(PRIVATE_ROOT) and path.is_relative_to(legacy_root):
-        relative = path.relative_to(legacy_root)
-        if not relative.parts or relative.parts[0] not in ('Skill_Boundary_Detector', 'Robot_Franka'):
-            path = (PRIVATE_ROOT / relative).resolve()
     if not path.is_relative_to(PRIVATE_ROOT):
         raise ValueError(f'Output/configuration writes must stay inside {PRIVATE_ROOT}')
     return path
@@ -156,7 +149,7 @@ def apply_result(session, result):
     entries = {}
     for key, matrix_name in [(config['wrist_camera'], 'T_ee_wrist'), (config['external_camera'], 'T_base_external')]:
         if actual.get(key) != result['camera_serials'][key]:
-            raise ValueError('Camera serial does not match current Dohyeon DROID configuration: ' + key)
+            raise ValueError('Camera serial does not match current DROID configuration: ' + key)
         matrix = np.asarray(result[matrix_name], float)
         if matrix.shape != (4, 4) or not np.isfinite(matrix).all() or not np.allclose(matrix[3], [0, 0, 0, 1]):
             raise ValueError('Invalid calibration matrix')
@@ -182,11 +175,11 @@ def apply_result(session, result):
     atomic_json(session / 'applied.json', {'calibration_file': str(destination), 'backup': str(backup) if backup else None,
                                           'entries_updated': list(entries), 'hardware_commands_sent': False})
     print('Applied only these camera entries:', ', '.join(entries))
-    print('The next Dohyeon recording node launch will load these camera extrinsics.')
+    print('The next recording node launch will load these camera extrinsics.')
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Dohyeon autonomous ChArUco calibration. workflow/capture move the robot; check/plan/test are offline.')
+    parser = argparse.ArgumentParser(description='Autonomous ChArUco calibration. workflow/capture move the robot; check/plan/test are offline.')
     parser.add_argument('--config', default=str(ROOT / 'config.yaml'))
     parser.add_argument('command', nargs='?', default='workflow', choices=['workflow', 'capture', 'resume', 'solve', 'eval', 'apply', 'check', 'board', 'plan', 'detect', 'test'])
     parser.add_argument('--session', help='Existing session directory for solve/eval/apply')

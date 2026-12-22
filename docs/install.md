@@ -123,7 +123,7 @@ Continue to [Collect demonstrations](use.md).
 
 ## Optional camera comparison
 
-Camera Match requires `ffmpeg` on the workstation and a reference video. The default coffee demo (episode 18) is not bundled. To use a different LeRobot dataset, edit `dataset.root`, `episode_index`, `frame_index`, and `video_key` in `cam_cali/cam_match/config.yaml.in`, then rerun `./install.sh`. Normal Camera Match startup moves Franka to HOME.
+Camera Match requires `ffmpeg` on the workstation and a reference video. The default path is `datasets/reference/lerobot`. No reference video is bundled. To select a local recording, edit `dataset.root`, `episode_index`, `frame_index`, and `video_key` in `cam_cali/cam_match/config.yaml.in`, then rerun `./install.sh`. Normal Camera Match startup moves Franka to HOME.
 
 ## Installation details
 

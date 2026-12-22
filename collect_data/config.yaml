@@ -61,29 +61,3 @@ collector:
   language_instruction: "test_demo"  # Example: "Put the red block in the bowl."
   operator: dohyeon
   fps: 15.0
-
-# Only the values below override the collector YAML.
-# collector:
-  # dataset_name: coffee_making
-  # dataset_root: ../datasets
-  # lerobot_repo_id: local/coffee_making
-  # language_instruction: "Brew a cup of coffee using the coffee maker."  # Example: "Put the red block in the bowl."
-  # operator: dohyeon
-  # fps: 15.0
-# 
-# Only the values below override the collector YAML.
-# collector:
-#   dataset_name: coffee_making_v3
-#   dataset_root: ../datasets
-#   lerobot_repo_id: local/coffee_making_v3
-#   language_instruction: "Brew a cup of coffee using the coffee maker."  # Example: "Put the red block in the bowl."
-#   operator: dohyeon
-#   fps: 15.0
-
-# collector:
-#   dataset_name: play_data
-#   dataset_root: ../datasets
-#   lerobot_repo_id: local/play_data
-#   language_instruction: "Freely interact with the objects on the table"  # Example: "Put the red block in the bowl."
-#   operator: dohyeon
-#   fps: 15.0
