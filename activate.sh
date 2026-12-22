@@ -21,6 +21,10 @@ export PYTHONDONTWRITEBYTECODE=1
 mkdir -p "$TMPDIR" "$ROS_LOG_DIR" || return
 source "$CONDA_ROOT/etc/profile.d/conda.sh" || return
 conda activate "$WORKSTATION_ENV" || return
+if [[ -f $CONDA_PREFIX/.franka-workstation ]]; then
+    export ZED_DIR="$CONDA_PREFIX/opt/zed"
+    export LD_LIBRARY_PATH="$ZED_DIR/lib:$CONDA_PREFIX/lib/python3.10/site-packages/nvidia/cuda_runtime/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 source "$CONDA_PREFIX/opt/ros/humble/setup.bash" || return
 export ROS_DOMAIN_ID
 export PYTHONPATH="$_dohyeon_root/droid:${PYTHONPATH:-}"

@@ -1,0 +1,5 @@
+miniconda 50bc62219212e1bc438481572c16323340077cefbaa56956308473f89821ecfc https://repo.anaconda.com/miniconda/Miniconda3-py314_26.10.0-0-Linux-x86_64.sh
+zed 98a007efaae538c6713646e7d629d83e05e2ff6396dcd21be26bc65e56a69d6e https://download.stereolabs.com/zedsdk/5.1/cu12/ubuntu24
+wheels 247e936db1549a79f914235759fed9f8e5becfbb61aebf97c9bdaf557b38689f https://download.stereolabs.com/zedsdk/5.1/whl/linux_x86_64/pyzed-5.1-cp310-cp310-linux_x86_64.whl
+wheels 1f04a373a3f643821f721da9898ef77dce73b5b6bfc64486f0976f7fb5f90e83 https://download.pytorch.org/whl/cpu/torch-2.7.1%2Bcpu-cp310-cp310-manylinux_2_28_x86_64.whl
+wheels e31f1273a8dd9760906288036ac3c8f5fef25eed393da0491db150d7be78910d https://download.pytorch.org/whl/cpu/torchvision-0.22.1%2Bcpu-cp310-cp310-manylinux_2_28_x86_64.whl

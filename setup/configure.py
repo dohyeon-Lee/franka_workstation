@@ -119,4 +119,5 @@ CHARUCOBOARD_MARKER_SIZE = {board['marker_m']!r}
 ARUCO_DICT = aruco.getPredefinedDictionary(getattr(aruco, {board['dictionary']!r}))
 droid_version = '1.3'
 """
-save()
+if "--validate" not in sys.argv:
+    save()

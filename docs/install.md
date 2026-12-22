@@ -1,12 +1,10 @@
 # Set up the Franka workstation
 
-Run these commands from the workstation repository root. **The installer generates local configuration files only.** It does not install dependencies, configure network interfaces, or change remote SSH servers.
+Run these commands in the workstation repository as your normal user. Keep collection software stopped during installation.
 
 ## 1. Prepare the machines
 
-The lab workstation uses Ubuntu 24.04, Miniconda, Python 3.10, ROS 2 Humble, ZED SDK 5.1.2, and pyzed 5.1. The [version list](../setup/versions.txt) is a partial snapshot. Installing all dependencies and ROS from scratch on a new PC has yet to be verified.
-
-- **Workstation** — Install PyYAML for the system Python. The Conda environment must contain `bin/python` and `opt/ros/humble/setup.bash`. Include Tk, Pillow, OpenCV with ArUco, LeRobot, PyAV, and the ROS message modules.
+- **Workstation** — Use Ubuntu 24.04 x86_64, internet over Wi-Fi or Ethernet, sudo access, and an NVIDIA GPU with a working driver compatible with CUDA 12.8. Run `nvidia-smi` first. The installer leaves the GPU driver and network interfaces unchanged.
 - **GELLO PC** — Install ROS 2 Humble and `gello_driver`. Verify that `init` loads the environment in an interactive remote Bash shell.
 - **NUC** — Follow the installation guide in `franka_nuc`. The current NUC server uses ZeroRPC and Polymetis over gRPC. It does not require ROS 2.
 
@@ -21,7 +19,7 @@ The lab connects all four devices to a gigabit switch. Replace these examples wi
 | NUC | `192.168.0.103` |
 | GELLO PC | `172.16.0.3` |
 
-Register the workstation's SSH public key on both remote accounts. Keep passwords and private keys outside the repository.
+After installation, register the workstation's SSH public key on both remote accounts. Keep passwords and private keys outside the repository.
 
 ## 3. Configure this workstation
 
@@ -36,18 +34,38 @@ nano config.yaml
 |---|---|
 | `robot_serial` | FR3 serial number |
 | `wrist_serial`, `external_serial` | Two different ZED serial numbers as quoted strings. `99999999` is reserved. |
-| `workstation_env`, `conda_root` | Existing Conda environment and Miniconda installation paths |
+| `workstation_env`, `conda_root` | New environment path for `--full` and the Miniconda base directory. Keep the defaults on a fresh PC. |
 | `ssh_identity` | Path to the workstation's private key |
 | `nuc_root` | NUC directory containing `start_server.sh`. Use `/home/droid/dohyeon/franka_nuc` for a new installation or `/home/droid/dohyeon` for the original lab server. |
 | `nuc_conda`, `gello_workspace` | Absolute paths on the respective remote machines |
 | IP addresses, usernames, `ros_domain` | Match the actual devices and ROS domain |
 
+## 4. Install or update settings
+
+### New workstation
+
+```bash
+./install.sh --plan
+./install.sh --full
+```
+
+The plan makes no changes. Full setup asks for sudo to install Ubuntu packages, including FFmpeg and Qt. It uses the configured Miniconda installation or starts the Miniconda installer. Review the license, keep the configured installation path, and decline shell initialization if you prefer to leave your shell unchanged.
+
+The installer creates a Python 3.10 environment with CPU PyTorch, LeRobot, OpenCV, PyAV, ROS 2 Humble, ZED SDK 5.1.2 and pyzed 5.1. Review the SDK license when prompted. The optional vendor USB rules apply to all users. Existing rules are preserved. Reconnect cameras after installing new rules.
+
+Downloads are cached under `.cache/`. If a download fails after environment creation, correct the problem and rerun `./install.sh --full` from the same checkout. An existing environment without this checkout's installation marker is protected. If Conda stopped before creating the marker, choose a fresh environment path.
+
+### Existing environment or changed settings
+
+Set `workstation_env` to the existing Python 3.10 environment containing `opt/ros/humble/setup.bash`. The system Python needs PyYAML. Run the following to regenerate settings and check the local runtime without connecting to devices.
+
 ```bash
 ./install.sh
 ./install.sh --check
+./install.sh --verify
 ```
 
-Repeat these commands after changing machine settings. The installer overwrites generated files under `.local/`, DROID's `parameters.py`, and the GELLO and camera calibration YAML files. Edit the corresponding `config.yaml.in` template to keep custom calibration settings. Manage `collect_data/config.yaml` separately.
+The installer overwrites generated files under `.local/`, DROID's `parameters.py`, and the GELLO and camera calibration YAML files. Edit the corresponding `config.yaml.in` template to keep custom calibration settings. Manage `collect_data/config.yaml` separately.
 
 ## Set up NUC SSH access
 
@@ -61,9 +79,9 @@ If the key pair is missing, OpenSSH creates an Ed25519 key and asks for a passph
 
 If you chose a passphrase, load the key into your login session's `ssh-agent` for unattended login. Register the GELLO key separately.
 
-## 4. Verify setup
+## 5. Verify device setup
 
-These local checks do not open hardware devices.
+The installer runs these local checks during verification. To repeat one separately, use the corresponding command below.
 
 ```bash
 ./cam_cali/run.sh check
@@ -89,3 +107,10 @@ Continue to [Collect demonstrations](use.md).
 ## Optional camera comparison
 
 Camera Match requires `ffmpeg` on the workstation and a reference video. The default coffee demo (episode 18) is not bundled. To use a different LeRobot dataset, edit `dataset.root`, `episode_index`, `frame_index`, and `video_key` in `cam_cali/cam_match/config.yaml.in`, then rerun `./install.sh`. Normal Camera Match startup moves Franka to HOME.
+
+## Installation details
+
+- The [lab version list](../setup/versions.txt) describes the original PC. Fresh installs use the [Conda lock](../setup/conda-linux-64.lock), [Python pins](../setup/requirements.txt), [ROS packages](../setup/ros-humble.lock) and [download checksums](../setup/downloads.lock).
+- ROS 2 Humble packages for Ubuntu 22.04 are extracted into the private environment alongside their runtime libraries. They are never installed into the Ubuntu 24.04 system package database. This is the lab configuration.
+- The installer uses a pinned collection environment with `pip --no-deps`. `pip check` reports unmet LeRobot requirements and version conflicts in the original robotics stack. The desktop OpenCV build is intentional because calibration needs display support. Do not install additional OpenCV variants into the same environment.
+- Local tests covered a new Conda environment, ROS downloads, and collection with simulated devices. A clean OS install, interactive license steps, and real hardware still need verification.

@@ -2,15 +2,28 @@
 
 Collect Franka FR3 demonstrations with GELLO and two ZED cameras. Run the control server separately on the NUC using `franka_nuc`.
 
-1. [Set up the workstation](docs/install.md) and verify the device settings.
-2. [Collect demonstrations](docs/use.md), save episodes, and shut down.
+## First-time setup
 
-This repository contains the collection tools from `Robot_Franka`. Upload, conversion, and policy inference tools remain in the original project. A fresh installation and hardware tests are still pending.
+On a new Ubuntu 24.04 workstation, connect to the internet and check `nvidia-smi`. Follow the [installation guide](docs/install.md) for the required device settings.
+
+```bash
+cp -n config.example.yaml config.yaml
+nano config.yaml
+./install.sh --full
+```
+
+Use a **new** environment path for `--full`. For an existing working environment, run `./install.sh` and then `./install.sh --verify`. Neither command starts the robot.
+
+## Daily use
+
+Follow [Collect demonstrations](docs/use.md) for pre-start checks, recording, saving, and shutdown.
+
+## Repository layout
 
 | Path | Contents |
 |---|---|
 | `config.example.yaml` | Machine settings template |
-| `setup/` | Local configuration generator and reference versions |
+| `setup/` | Installer, dependency locks, and configuration generator |
 | `gello_cali/` | GELLO calibration and alignment checks |
 | `cam_cali/` | ChArUco calibration and evaluation |
 | `collect_data/` | Session launcher, UI, video and state recording |
