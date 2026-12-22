@@ -76,7 +76,7 @@ def install_zed(prefix, installer):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('component', choices=['miniconda', 'ros', 'zed', 'wheels'])
+    parser.add_argument('component', choices=['miniconda', 'ros', 'zed'])
     parser.add_argument('prefix', type=Path, nargs='?')
     args = parser.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-# Reference versions on the working machine. Install pyzed with the matching SDK.
+# Original lab PC only. These are historical versions, not installation pins.
 av==15.1.0
 boto3==1.45.2
 datasets==4.1.1

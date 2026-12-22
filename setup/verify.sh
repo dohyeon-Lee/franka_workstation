@@ -2,6 +2,23 @@
 set -eo pipefail
 cd "$(dirname "$0")/.."
 source ./activate.sh
+if [[ -f $CONDA_PREFIX/.franka-workstation ]]; then
+    python -m pip check
+    python - <<'PYTHON'
+from importlib.metadata import distributions, version
+import cv2
+import torchcodec
+
+providers = {dist.name.lower() for dist in distributions() if dist.name and dist.name.lower().startswith('opencv-')}
+if providers != {'opencv-contrib-python'} or not cv2.currentUIFramework():
+    raise SystemExit(f'Expected only desktop OpenCV with GUI support. Found {sorted(providers)}')
+if version('lerobot') != '0.4.4+franka.1':
+    raise SystemExit('Expected the workstation desktop build of LeRobot.')
+print('OpenCV display backend', cv2.currentUIFramework(), 'TorchCodec', torchcodec.__version__)
+PYTHON
+else
+    echo 'External environment. Checking imports only. Dependency validation applies to managed installs.'
+fi
 python - <<'PY'
 import sys
 from pathlib import Path

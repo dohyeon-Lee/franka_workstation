@@ -12,7 +12,7 @@ nano config.yaml
 ./install.sh --full
 ```
 
-Use a **new** environment path for `--full`. For an existing working environment, run `./install.sh` and then `./install.sh --verify`. Neither command starts the robot.
+Use a **new** environment path for `--full`. For an existing working environment, run `./install.sh` and then `./install.sh --verify`. Neither command starts the robot. See [Switch environments](docs/install.md#switch-environments) before changing a working installation.
 
 ## Daily use
 

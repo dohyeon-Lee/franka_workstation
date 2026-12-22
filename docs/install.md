@@ -67,6 +67,23 @@ Set `workstation_env` to the existing Python 3.10 environment containing `opt/ro
 
 The installer overwrites generated files under `.local/`, DROID's `parameters.py`, and the GELLO and camera calibration YAML files. Edit the corresponding `config.yaml.in` template to keep custom calibration settings. Manage `collect_data/config.yaml` separately.
 
+## Switch environments
+
+Keep the current environment and checkout intact until the new one passes an on-site collection test. Only switch between sessions, with the robot stopped and both programs closed. The following steps apply to `franka_workstation`. The original `Robot_Franka` launcher has its own environment and remains a separate fallback.
+
+1. Open a fresh terminal in the workstation repository. Run `./install.sh --check` to confirm that your templates match the generated settings. Back up your config with `cp -n config.yaml .local/config.before-upgrade.yaml`. If that backup already exists, verify that it is the one you want before proceeding.
+2. Edit only `workstation_env` in `config.yaml`. For a prebuilt candidate on the lab PC, use `"~/miniconda3/envs/franka_workstation"`. Run `./install.sh` followed by `./install.sh --verify`. For a new environment on another PC, choose an unused directory and run `./install.sh --full` instead.
+3. Confirm that verification reports **No broken requirements found**, a desktop OpenCV backend, and successful ROS and ZED imports. Follow the device checks below. Verify the calibration files for this checkout and record a short test in a new dataset using the [collection guide](use.md). Check both videos, state, action, and calibration status before adopting the new environment.
+4. To roll back after stopping the session, open a fresh terminal, restore your backup, and regenerate the local settings.
+
+```bash
+cp .local/config.before-upgrade.yaml config.yaml
+./install.sh
+./install.sh --verify
+```
+
+Switching environments does not move datasets or calibration files. Never run both checkouts at once.
+
 ## Set up NUC SSH access
 
 Start the SSH server on the NUC and obtain the host key fingerprint from its console. Check `nuc_ip`, `nuc_user`, and `ssh_identity` in `config.yaml`. On the workstation, run the following after generating the configuration.
@@ -112,5 +129,7 @@ Camera Match requires `ffmpeg` on the workstation and a reference video. The def
 
 - The [lab version list](../setup/versions.txt) describes the original PC. Fresh installs use the [Conda lock](../setup/conda-linux-64.lock), [Python pins](../setup/requirements.txt), [ROS packages](../setup/ros-humble.lock) and [download checksums](../setup/downloads.lock).
 - ROS 2 Humble packages for Ubuntu 22.04 are extracted into the private environment alongside their runtime libraries. They are never installed into the Ubuntu 24.04 system package database. This is the lab configuration.
-- The installer uses a pinned collection environment with `pip --no-deps`. `pip check` reports unmet LeRobot requirements and version conflicts in the original robotics stack. The desktop OpenCV build is intentional because calibration needs display support. Do not install additional OpenCV variants into the same environment.
-- Local tests covered a new Conda environment, ROS downloads, and collection with simulated devices. A clean OS install, interactive license steps, and real hardware still need verification.
+- The installer checks the SHA-256 of the LeRobot 0.4.4 source archive and builds `0.4.4+franka.1` locally. The build replaces the headless OpenCV requirement with desktop `opencv-contrib-python` for ChArUco and preview windows. The LeRobot Python source is unchanged. Keep only one OpenCV distribution installed.
+- Pip resolves dependencies and runs `pip check`. Managed environments also check the GUI backend and TorchCodec during verification. External environments retain the older import checks.
+- This environment covers GELLO data collection and calibration. The unused DROID simulation, inverse kinematics, and point-cloud helpers require separate dependencies such as MuJoCo, dm-robotics, and Open3D.
+- Two clean Python environments resolved to the same installed versions. Both calibrated and uncalibrated test episodes were saved and read back using synthetic video. A fresh OS install and on-site hardware checks are still pending.

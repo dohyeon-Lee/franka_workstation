@@ -4,6 +4,10 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import tarfile
+import tomllib
+
+from install_python import prepare_source
 import unittest
 
 import yaml
@@ -50,6 +54,21 @@ class InstallTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Existing environment protected', result.stderr)
         self.assertFalse((self.root / '.local/settings.sh').exists())
+
+    def test_desktop_build_keeps_other_requirements(self):
+        folder = self.root / 'lerobot-0.4.4'
+        folder.mkdir()
+        project = folder / 'pyproject.toml'
+        project.write_text('[project]\nversion = "0.4.4"\ndependencies = '
+                           '["opencv-python-headless>=4.9.0,<4.13.0", "draccus==0.10.0"]\n')
+        archive = self.root / 'source.tar.gz'
+        with tarfile.open(archive, 'w:gz') as source:
+            source.add(folder, arcname=folder.name)
+        built = prepare_source(archive, self.root / 'build')
+        metadata = tomllib.loads((built / 'pyproject.toml').read_text())['project']
+        self.assertEqual(metadata['version'], '0.4.4+franka.1')
+        self.assertEqual(metadata['dependencies'], [
+            'opencv-contrib-python>=4.9.0,<4.13.0', 'draccus==0.10.0'])
 
     def test_config_only(self):
         result = self.invoke()

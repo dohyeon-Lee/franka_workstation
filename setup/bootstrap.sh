@@ -40,7 +40,7 @@ prefix=$(read_path workstation_env)
 [[ $base == "$HOME/"* || -x $base/bin/conda ]] || die 'Install new Miniconda under your home directory.'
 marker="$prefix/.franka-workstation"
 if [[ -e $prefix ]]; then
-    [[ -f $marker && $(cat "$marker") == "$PWD" ]] || die 'Existing environment protected. Run ./install.sh and then ./install.sh --verify or choose a new workstation_env.'
+    [[ -f $marker && $(cat "$marker") == "$PWD/collection-v2" ]] || die 'Existing environment protected. Run ./install.sh and then ./install.sh --verify or choose a new workstation_env.'
     [[ -x $prefix/bin/python ]] || die 'Incomplete Conda environment. Choose a new workstation_env.'
 fi
 if [[ -e $base && ! -x $base/bin/conda ]]; then
@@ -66,17 +66,13 @@ if [[ ! -x $base/bin/conda ]]; then
 fi
 if [[ ! -e $prefix ]]; then
     "$base/bin/conda" create --override-channels -c conda-forge -y -p "$prefix" --file setup/conda-linux-64.lock
-    echo "$PWD" > "$marker"
+    echo "$PWD/collection-v2" > "$marker"
 fi
 python="$prefix/bin/python"
 "$python" -c 'import sys; assert sys.version_info[:2] == (3,10)'
 
 echo '[3/5] Python packages and CPU PyTorch'
-# Reproduce the lab package set without allowing pip to replace ROS or OpenCV.
-"$python" -m pip install --no-deps --prefer-binary -r setup/requirements.txt
-wheels=$(artifact wheels)
-mapfile -t paths <<< "$wheels"
-"$python" -m pip install --no-deps "${paths[@]}"
+/usr/bin/python3 -B setup/install_python.py "$python"
 
 echo '[4/5] ROS 2 Humble and ZED SDK'
 artifact ros "$prefix"

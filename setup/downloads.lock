@@ -3,3 +3,4 @@ zed 98a007efaae538c6713646e7d629d83e05e2ff6396dcd21be26bc65e56a69d6e https://dow
 wheels 247e936db1549a79f914235759fed9f8e5becfbb61aebf97c9bdaf557b38689f https://download.stereolabs.com/zedsdk/5.1/whl/linux_x86_64/pyzed-5.1-cp310-cp310-linux_x86_64.whl
 wheels 1f04a373a3f643821f721da9898ef77dce73b5b6bfc64486f0976f7fb5f90e83 https://download.pytorch.org/whl/cpu/torch-2.7.1%2Bcpu-cp310-cp310-manylinux_2_28_x86_64.whl
 wheels e31f1273a8dd9760906288036ac3c8f5fef25eed393da0491db150d7be78910d https://download.pytorch.org/whl/cpu/torchvision-0.22.1%2Bcpu-cp310-cp310-manylinux_2_28_x86_64.whl
+lerobot 50ad61441b1e1260010031406ca836a514af20ae1d2c0149892fe040380b1016 https://files.pythonhosted.org/packages/2d/b8/3278777bcc001e9c6ae35bab57638f036af6931d8630549cc66ea616b4d7/lerobot-0.4.4.tar.gz

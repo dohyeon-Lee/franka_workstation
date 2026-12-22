@@ -22,6 +22,14 @@ mkdir -p "$TMPDIR" "$ROS_LOG_DIR" || return
 source "$CONDA_ROOT/etc/profile.d/conda.sh" || return
 conda activate "$WORKSTATION_ENV" || return
 if [[ -f $CONDA_PREFIX/.franka-workstation ]]; then
+    export PYTHONNOUSERSITE=1
+    # Existing machines may have a private FFmpeg runtime instead of system packages.
+    if [[ -x $CONDA_PREFIX/opt/ffmpeg/usr/bin/ffmpeg ]]; then
+        _fflib="$CONDA_PREFIX/opt/ffmpeg/usr/lib/x86_64-linux-gnu"
+        export PATH="$CONDA_PREFIX/opt/ffmpeg/usr/bin:$PATH"
+        export LD_LIBRARY_PATH="$_fflib:$_fflib/blas:$_fflib/lapack${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        unset _fflib
+    fi
     export ZED_DIR="$CONDA_PREFIX/opt/zed"
     export LD_LIBRARY_PATH="$ZED_DIR/lib:$CONDA_PREFIX/lib/python3.10/site-packages/nvidia/cuda_runtime/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
