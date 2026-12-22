@@ -42,7 +42,7 @@ def wait_for_board(runtime, starting_from_home=True):
     deadline = time.monotonic() + config['motion']['board_wait_timeout_s']
     visible_since = None
     last_notice = 0
-    print(('HOME' if starting_from_home else '현재 자세') + '에서 보드를 두 화면에 보이게 고정하세요. 두 영상에서 검출되면 카운트다운 후 자동 이동합니다.', flush=True)
+    print(('HOME' if starting_from_home else 'current pose') + ': Secure the board in both camera views. Automatic motion starts after the countdown once both cameras detect it.', flush=True)
     while time.monotonic() < deadline:
         remaining = config['motion']['start_delay_s'] if visible_since is None else max(0, config['motion']['start_delay_s'] - (time.monotonic()-visible_since))
         packet, images = preview(runtime, f'Waiting for fixed board / starts in {remaining:.1f}s', check_board=True)

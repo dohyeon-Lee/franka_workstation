@@ -48,7 +48,7 @@ class CameraMatchTests(unittest.TestCase):
                 args = decode.call_args.args[0]
                 self.assertEqual(args[args.index('-ss')+1], '4.200000000')
                 settings['frame_index'] = 30
-                with self.assertRaisesRegex(ValueError, '프레임 범위'):
+                with self.assertRaisesRegex(ValueError, 'Frame out of range'):
                     load_reference(settings, root)
                 self.assertEqual(decode.call_count, 1)
 

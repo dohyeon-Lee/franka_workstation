@@ -163,18 +163,18 @@ class DiagnosticSession:
             deadline = time.monotonic()+8.
             while not (self.folder/'ready').exists():
                 if self.child.poll() is not None or time.monotonic() > deadline:
-                    raise RuntimeError('진단 로거 시작 실패. '+str(self.folder/'logger.log'))
+                    raise RuntimeError('Failed to start the diagnostic logger. See '+str(self.folder/'logger.log'))
                 time.sleep(.05)
         except BaseException:
             self.__exit__(*sys.exc_info())
             raise
-        print('자동 진단 로그: '+str(self.folder), flush=True)
+        print('Automatic diagnostic log: '+str(self.folder), flush=True)
         return self
 
     def check(self):
         if self.child is not None and self.child.poll() is not None and not self.warned:
             self.warned = True
-            print('진단 로거가 중단됐습니다. 제어는 변경하지 않습니다. 로그: '+str(self.folder/'logger.log'), flush=True)
+            print('Diagnostic logger stopped. Control is unchanged. See '+str(self.folder/'logger.log'), flush=True)
 
     def __exit__(self, exc_type, exc, _traceback):
         if self.child is None:
@@ -191,13 +191,13 @@ class DiagnosticSession:
                     os.killpg(self.child.pid, signal.SIGKILL)
                     self.child.wait(timeout=2)
             if self.child.returncode:
-                print('진단 로거 종료 상태를 확인하세요: '+str(self.folder/'logger.log'), flush=True)
+                print('Check diagnostic logger exit status: '+str(self.folder/'logger.log'), flush=True)
             summary = self.folder/'nuc_summary.json'
             counts = json.loads(summary.read_text()) if summary.is_file() else {}
             if not counts.get('robot_state'):
-                print('NUC 상태 진단 기록이 없습니다. '+str(self.folder/'nuc.jsonl'), flush=True)
+                print('No NUC state diagnostics recorded. See '+str(self.folder/'nuc.jsonl'), flush=True)
             if counts.get('incomplete_controller_log'):
-                print('NUC 제어기 로그 파이프가 가득 찼거나 복사가 잘렸습니다. nuc.jsonl을 확인하세요.', flush=True)
+                print('NUC controller log pipe full or copy truncated. Check nuc.jsonl.', flush=True)
         finally:
             self.log.close()
 

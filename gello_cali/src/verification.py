@@ -124,10 +124,10 @@ class JointState:
             joint = max(range(7), key=lambda j: differences[j])
             limit = self.cfg['max_start_joint_error_rad']
             if differences[joint] > limit:
-                lines.append('재시작 대기: J%d 차이 %.2f rad > %.2f rad. GELLO를 Franka 현재 자세에 맞춘 뒤 record 버튼.' %
+                lines.append('Restart pending: J%d difference %.2f rad > %.2f rad. Align GELLO with the current Franka pose, then press Record.' %
                              (joint+1,differences[joint],limit))
             else:
-                lines.append('재시작 준비 완료: record 버튼을 누르면 추종을 다시 시작합니다.')
+                lines.append('Ready to restart: press Record to resume following.')
         return '\n'.join(lines)
 
 
@@ -216,7 +216,7 @@ def save_startup_alignment(child, session):
         if line.startswith('GELLO_STARTUP_ALIGNMENT='):
             report = json.loads(line.split('=', 1)[1])
             (session/'startup_alignment.json').write_text(json.dumps(report, indent=2)+'\n')
-            print('시작 회전 수 보정 J1..J7: '+str(report['encoder_turn_shifts']), flush=True)
+            print('Startup turn corrections J1..J7: '+str(report['encoder_turn_shifts']), flush=True)
             return
 
 
@@ -274,16 +274,16 @@ def _run_verification(settings, result, diagnostics=None, on_ready=None, on_stat
         print('GELLO joint QoS: '+cfg['joint_profile'],flush=True)
         if int(os.environ.get('ROS_DOMAIN_ID', '0')) != cfg['ros_domain_id']:
             raise ValueError('Active ROS_DOMAIN_ID differs from verification setting')
-        print('\n보정 적용 완료. GELLO 드라이버를 시작합니다. GELLO 자체 시작 hold 동작에 대비해 받쳐주세요.', flush=True)
-        print('검증 로그:', session, flush=True)
+        print('\nCalibration applied. Starting the GELLO driver. Support GELLO as the startup hold engages.', flush=True)
+        print('Verification log:', session, flush=True)
         gello = Child(args, session/'verification_gello.log', remote=True, env=env)
         wait_ready(rclpy, node, state, [gello], cfg['startup_timeout_s'], gello_only=True, stable_s=cfg['driver_settle_s'])
         save_startup_alignment(gello, session)
         franka = Child(robot_arguments(), session/'verification_franka.log', env=franka_env)
         wait_ready(rclpy, node, state, [gello, franka], cfg['startup_timeout_s'])
         state.ready = True
-        print('검증 준비 완료. 추종 OFF. GELLO를 Franka와 맞춘 뒤 record 버튼으로 ON/OFF. Ctrl+C로 종료.', flush=True)
-        print('데이터 수집기는 시작하지 않습니다. 이 터미널은 검증 중 열어두세요.', flush=True)
+        print('Ready for verification. Following OFF. Align GELLO with Franka. Press Record to toggle following. Ctrl+C to exit.', flush=True)
+        print('The data collector will stay off. Keep this terminal open during verification.', flush=True)
         if on_ready is not None:
             on_ready(result, state)
         last_display = -math.inf
@@ -304,7 +304,7 @@ def _run_verification(settings, result, diagnostics=None, on_ready=None, on_stat
                 last_display = time.monotonic()
     except KeyboardInterrupt:
         finished = True
-        print('\n검증 종료 중...', flush=True)
+        print('\nEnding verification...', flush=True)
     finally:
         state.ready = False
         # Disable following first. Kill the command receiver before requesting

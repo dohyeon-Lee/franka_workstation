@@ -91,7 +91,7 @@ class RobotConnection:
         tolerance = float(self.config['motion'].get('home_joint_tolerance_rad', .04))
         if not np.isfinite(tolerance) or not 0 < tolerance <= .06:
             raise ValueError('HOME joint arrival tolerance must be in (0, 0.06] rad')
-        print('HOME 이동 시작: 기존 DROID joint reset을 사용합니다. 그리퍼는 열지 않습니다.', flush=True)
+        print('Moving to HOME with the DROID joint reset. The gripper will not open.', flush=True)
         self.motion_started = True
         self.client.update_joints(target.tolist(), False, True, None, timeout=30)
         state, _ = self.state()

@@ -11,9 +11,9 @@ import numpy as np
 def inside(root, relative):
     path = (root / relative).resolve()
     if not path.is_relative_to(root):
-        raise ValueError('영상 경로가 데이터셋 밖을 가리킵니다.')
+        raise ValueError('Video path points outside the dataset.')
     if not path.is_file():
-        raise ValueError(f'파일이 없습니다: {path}')
+        raise ValueError(f'File not found: {path}')
     return path
 
 
@@ -31,7 +31,7 @@ def lerobot_video(root, episode, key):
             if prefix+'chunk_index' not in names:
                 choices = [name[len('videos/'):-len('/chunk_index')] for name in names
                            if name.startswith('videos/') and name.endswith('/chunk_index')]
-                raise ValueError(f'dataset.video_key={key}가 없습니다. 선택 가능: {choices}')
+                raise ValueError(f'No dataset.video_key={key}. Available keys: {choices}')
             for candidate in pq.read_table(path, columns=columns).to_pylist():
                 if candidate['episode_index'] == episode:
                     row = candidate
@@ -39,7 +39,7 @@ def lerobot_video(root, episode, key):
             if row is not None:
                 break
         if row is None:
-            raise ValueError(f'에피소드 {episode}가 없습니다.')
+            raise ValueError(f'Episode {episode} not found.')
         prefix = f'videos/{key}/'
         relative = info['video_path'].format(
             video_key=key, chunk_index=row[prefix+'chunk_index'],
@@ -53,7 +53,7 @@ def lerobot_video(root, episode, key):
                     row = candidate
                     break
         if row is None:
-            raise ValueError(f'에피소드 {episode}가 없습니다.')
+            raise ValueError(f'Episode {episode} not found.')
         relative = info['video_path'].format(
             video_key=key, episode_index=episode,
             episode_chunk=episode // int(info.get('chunks_size', 1000)))
@@ -66,14 +66,14 @@ def load_reference(settings, config_dir):
     episode, frame = settings['episode_index'], settings['frame_index']
     for value in (episode, frame):
         if type(value) is not int or value < 0:
-            raise ValueError('episode_index/frame_index는 0 이상의 정수여야 합니다.')
+            raise ValueError('episode_index and frame_index must be nonnegative integers.')
     key = settings['video_key']
     manifest_path = root / 'manifest.json'
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text())
         if manifest['episode_index'] != episode:
-            raise ValueError(f'이 비교 영상 묶음은 ep{manifest["episode_index"]}입니다. '
-                             '다른 에피소드는 dataset.root도 변경하세요.')
+            raise ValueError(f'This reference video set contains ep{manifest["episode_index"]}. '
+                             'Change dataset.root to select a different episode.')
         aliases = {'observation.images.image': 'external',
                    'observation.images.wrist_image': 'wrist'}
         video = manifest['videos'][aliases.get(key, key)]
@@ -82,21 +82,21 @@ def load_reference(settings, config_dir):
     else:
         path, fps, length, start = lerobot_video(root, episode, key)
     if not fps > 0 or start < 0 or frame >= length:
-        raise ValueError(f'프레임 범위 오류: ep{episode}는 0~{length-1} 프레임입니다.')
+        raise ValueError(f'Frame out of range: episode {episode} has frames 0 to {length-1}.')
     # System FFmpeg supports AV1 collection videos as well as H.264 references;
     # this Conda OpenCV build cannot decode the original AV1 files reliably.
     ffmpeg = '/usr/bin/ffmpeg' if Path('/usr/bin/ffmpeg').is_file() else shutil.which('ffmpeg')
     if not ffmpeg:
-        raise ValueError('기준 영상 읽기에 ffmpeg가 필요합니다.')
+        raise ValueError('Reading the reference video requires ffmpeg.')
     result = subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-threads', '1',
                              '-ss', f'{start + frame / fps:.9f}', '-i', str(path),
                              '-frames:v', '1', '-threads', '1', '-f', 'image2pipe',
                              '-vcodec', 'png', 'pipe:1'], capture_output=True, timeout=30)
     if result.returncode or not result.stdout:
-        raise ValueError(f'영상 프레임을 읽을 수 없습니다: {path} / {frame}: '
+        raise ValueError(f'Cannot read video frame: {path} / {frame}: '
                          + result.stderr.decode(errors='replace')[-500:])
     image = cv2.imdecode(np.frombuffer(result.stdout, np.uint8), cv2.IMREAD_COLOR)
     if image is None:
-        raise ValueError(f'영상 프레임 디코딩 실패: {path} / {frame}')
+        raise ValueError(f'Cannot decode video frame: {path} / {frame}')
     return image, {'root': str(root), 'path': str(path), 'episode': episode,
                    'frame': frame, 'fps': fps, 'video_key': key}

@@ -70,7 +70,7 @@ print('TEST_DONE',flush=True)
                             output += os.read(fd, 8192)
                         except OSError:
                             break
-                    prompts = output.count('계속하려면 Enter: '.encode())
+                    prompts = output.count('Press Enter to continue: '.encode())
                     if prompts > answered:
                         os.write(fd, b'\n')
                         answered += 1

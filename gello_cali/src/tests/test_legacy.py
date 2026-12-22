@@ -69,12 +69,12 @@ class LegacyTests(unittest.TestCase):
             with patch('main.PRIVATE_ROOT',root):
                 ensure_motion_allowed()
                 (root/'.cache/gello_motion_inhibit.json').write_text(json.dumps({'report_file':'incident/report.json'}))
-                with self.assertRaisesRegex(RuntimeError,'실행을 차단'):
+                with self.assertRaisesRegex(RuntimeError,'following blocked'):
                     ensure_motion_allowed()
                 import main as entry
                 for command in ('calibrate', 'verify', 'dry-run'):
                     with patch('sys.argv', ['main.py', command]), patch.object(entry, 'run_workflow') as workflow:
-                        with self.assertRaisesRegex(RuntimeError, '실행을 차단'):
+                        with self.assertRaisesRegex(RuntimeError, 'following blocked'):
                             entry.main()
                         workflow.assert_not_called()
 

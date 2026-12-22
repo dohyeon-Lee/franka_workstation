@@ -32,7 +32,7 @@ def repair_if_needed(root, report_dir, apply=False):
                     cfg_path = Path(argument).parents[1]/'config/lerobot_dataset_collector.yaml'
                     cfg = yaml.safe_load(cfg_path.read_text())['lerobot_dataset_collector']['ros__parameters']
                     if (Path(cfg['dataset_root'])/cfg['dataset_name']/'lerobot').resolve() == root.resolve():
-                        raise RuntimeError('수집기가 아직 실행 중입니다. 기존 수집 창을 정상 종료한 뒤 다시 실행하세요. 데이터는 변경하지 않았습니다.')
+                        raise RuntimeError('Collector still running. Exit the existing collection window normally and retry. Data unchanged.')
         except (OSError, KeyError, ValueError):
             continue
     rows = []

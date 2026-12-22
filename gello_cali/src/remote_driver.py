@@ -92,7 +92,7 @@ def run(settings, result):
     if alignment.get('enabled', False):
         # A torque-off sample is needed only to recover passive encoder turn
         # counts after power cycles. No motor goals or 45-degree hold test.
-        print('GELLO 시작 회전 수 확인: 손으로 받쳐주세요. 기존 보정 드라이버로 토크를 해제하고 읽습니다.', flush=True)
+        print('Support GELLO during the startup turn check. The calibration driver will release torque and read the encoders.', flush=True)
         reader = legacy.DynamixelDriver(ids=ids, port=str(port), baudrate=int(params['baudrate']),
                                         use_fake_fallback=False)
         try:
@@ -102,8 +102,8 @@ def run(settings, result):
             raw = read_legacy_sample(reader, settings['calibration']['read_timeout_s'])
             runtime_result, report = align_startup_offsets(raw, result, alignment['max_reference_distance_deg'])
             print('GELLO_STARTUP_ALIGNMENT='+json.dumps(report), flush=True)
-            print('시작 회전 수 보정 J1..J7: '+str(report['encoder_turn_shifts'])+
-                  ' (저장 보정값 유지; J1/J2 기존 hold 유지)', flush=True)
+            print('Startup turn corrections J1..J7: '+str(report['encoder_turn_shifts'])+
+                  ' (saved calibration and J1/J2 hold unchanged)', flush=True)
         finally:
             reader.close()
 

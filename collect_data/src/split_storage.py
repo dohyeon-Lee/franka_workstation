@@ -19,12 +19,12 @@ def migrate(directory):
     directory=Path(directory).resolve();original=directory/'lerobot'
     if not (original/'meta/info.json').is_file():return None
     if any((directory/name).exists() for name in ('success','failure')):
-        raise ValueError('이미 분리 폴더가 있습니다. 원본을 변경하지 않았습니다: '+directory.name)
+        raise ValueError('Split directory already exists. Source unchanged: '+directory.name)
     rows=episode_rows(original)
     groups={key:[row['episode_index'] for row in rows if
         row.get('stats/success/min')==[value] and row.get('stats/success/max')==[value]]
         for key,value in [('success',1.),('failure',0.)]}
-    if sum(map(len,groups.values()))!=len(rows):raise ValueError('성공·실패 라벨이 불명확한 에피소드가 있습니다.')
+    if sum(map(len,groups.values()))!=len(rows):raise ValueError('Some episodes lack a clear success or failure label.')
     print('SPLIT '+directory.name+' '+json.dumps({key:len(value) for key,value in groups.items()}),flush=True)
     with tempfile.TemporaryDirectory(prefix='split_recordings_',dir=ROOT/'.cache/tmp') as folder:
         temporary=Path(folder)
@@ -36,10 +36,10 @@ def migrate(directory):
                 future=pool.submit(export_selected,directory,temporary/outcome,selected,
                                    success_only=outcome=='success',video_cache=ROOT/'.cache/split_recordings_videos')
                 jobs[future]=outcome
-            progress.begin(directory.name+' / 성공·실패 영상 병렬 처리')
+            progress.begin(directory.name+' / Processing success and failure videos in parallel')
             for future in as_completed(jobs):
                 future.result()
-                progress.begin(directory.name+' / '+jobs[future]+' 검증 완료')
+                progress.begin(directory.name+' / '+jobs[future]+' verified')
                 progress.finish()
         # Both outputs have been validated before touching the mixed source.
         # Keep a temporary rollback copy until both directory moves succeed.

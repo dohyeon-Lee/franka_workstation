@@ -1,4 +1,4 @@
-# 작업 PC에서 실행. 데모 수집과 동일한 설치된 GELLO 드라이버를 사용합니다.
+# Run on the workstation using the same GELLO driver as collection.
 transport:
   # best_effort: latest joint command only. reliable: original QoS (depth 10).
   # Stop collection/verify before changing this; both ends reload on launch.
@@ -16,14 +16,14 @@ saved_calibration: ../datasets/calibration/gello_calibration.json
 
 startup_turn_alignment:
   enabled: true
-  # 시작할 때만 J3..J7의 ±360° 회전 수를 복원. 보정값/추종 중 계산은 유지.
-  # HOME 기준 ±180° 경계에서는 회전 수가 모호하므로 HOME 근처에서 시작.
-  # 이 값은 시작 기준 선택용이며 로봇의 관절/속도 제한을 바꾸지 않음.
+  # Restore full turns on J3..J7 only at startup. Calibration and following calculations stay unchanged.
+  # Start near HOME to avoid ambiguous turn counts at +/-180 degrees from HOME.
+  # This only selects the startup reference. Joint and speed limits stay unchanged.
   max_reference_distance_deg: 170.0
 
 diagnostics:
   enabled: false
-  # 별도 프로세스에서 ROS 수신 메시지와 NUC 상태/오류를 자동 기록.
+  # Log incoming ROS messages and NUC state and errors in a separate process.
   nuc_ssh_alias: nuc
   nuc_python: @nuc_conda@/envs/polymetis-local/bin/python
   nuc_state_hz: 50.0
@@ -31,18 +31,18 @@ diagnostics:
   nuc_log_interval_s: 1.0
 
 verification:
-  # 정상적으로 보정값을 적용한 뒤에만 자동 전환합니다. dry-run에는 적용 안 됨.
+  # Switch automatically only after applying calibration successfully. Excludes dry-run.
   enabled: true
   ros_domain_id: @ros_domain@
   driver_settle_s: 5.0
   startup_timeout_s: 60.0
   topic_max_age_s: 2.0
   max_start_joint_error_rad: 0.20
-  # 로봇 노드는 HOME/컨트롤러 재시작 없이 record 모드로 실행합니다.
-  # 추종은 OFF로 시작하며 record 버튼으로만 켜고 끕니다.
+  # Start the robot node in record mode without moving HOME or restarting the controller.
+  # Following starts OFF. Only the Record button toggles it.
 
 robot_home:
-  # calibrate/dry-run에서 HOME 이동. check/local-check/test는 움직이지 않습니다.
+  # calibrate and dry-run move to HOME. check, local-check, and test do not move the robot.
   enabled: true
   nuc_endpoint: tcp://@nuc_ip@:4242
   initialize_controller_if_needed: true
@@ -58,9 +58,9 @@ calibration:
   reference_joints_rad: [0.0, -0.6283185307, 0.0, -2.5132741229, 0.0, 1.8849555922, 0.0]
   expected_joint_ids: [0, 1, 2, 3, 4, 5, 6]
   expected_joint_signs: [1, -1, 1, 1, 1, 1, 1]
-  # 기존 calibrate_offsets.py 기본값과 동일.
+  # Matches the original calibrate_offsets.py defaults.
   snap_deg: 90.0
   settle_s: 0.5
   read_timeout_s: 10.0
-  # 개인 고정 offset 저장. 공유 YAML은 그대로 두고 실행 인자로만 전달합니다.
+  # Save personal offsets and pass them as launch arguments. Leave the shared YAML unchanged.
   apply_results: true

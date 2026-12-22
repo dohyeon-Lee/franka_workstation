@@ -68,7 +68,7 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(base.read_bytes(),base_bytes)
 
     def test_user_yaml_changes_only_selected_parameters(self):
-        self.cfg['collector'].update(dataset_name='another_demo',language_instruction='블록 옮기기')
+        self.cfg['collector'].update(dataset_name='another_demo',language_instruction='Move the block')
         original=yaml.safe_load(Path(self.cfg['pipeline']['collector_config']).read_text())
         original['lerobot_dataset_collector']['ros__parameters'].update(self.cfg['collector'])
         with tempfile.TemporaryDirectory() as temp:

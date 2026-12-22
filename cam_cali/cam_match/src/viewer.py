@@ -8,7 +8,7 @@ from PIL import Image, ImageOps, ImageTk
 class Viewer:
     def __init__(self, reference, metadata, settings):
         self.root = tk.Tk()
-        self.root.title('Camera Match · 기준 데모 / 현재 외부 카메라')
+        self.root.title('Camera Match - Reference demo / Live external camera')
         self.root.geometry('1400x650')
         self.root.configure(bg='#171c24')
         self.closed = False
@@ -16,17 +16,17 @@ class Viewer:
         self.reference_size = None
         self.photos = [None, None]
         self.error = None
-        self.status = tk.StringVar(value='Franka HOME 이동 준비 중입니다. 경로를 비워두세요.')
+        self.status = tk.StringVar(value='Preparing to move Franka to HOME. Keep the path clear.')
         top = tk.Frame(self.root)
         top.pack(fill='x')
         tk.Label(top, textvariable=self.status, anchor='w').pack(side='left', fill='x', expand=True)
-        tk.Button(top, text='종료 (Q)', command=self.close).pack(side='right')
+        tk.Button(top, text='Exit (Q)', command=self.close).pack(side='right')
         panels = tk.Frame(self.root, bg='#171c24')
         panels.pack(fill='both', expand=True)
         panels.columnconfigure((0, 1), weight=1, uniform='camera')
         panels.rowconfigure(1, weight=1)
-        titles = [f'기준 데모 · ep{metadata["episode"]} / frame {metadata["frame"]} (고정)',
-                  '현재 외부 카메라 (실시간)']
+        titles = [f'Reference demo - ep{metadata["episode"]} / frame {metadata["frame"]} (still)',
+                  'External camera (live)']
         self.labels = []
         for column, title in enumerate(titles):
             tk.Label(panels, text=title, fg='white', bg='#171c24', font=('', 16)).grid(row=0, column=column, pady=10)
@@ -56,7 +56,7 @@ class Viewer:
         return size
 
     def run(self, read_frame, hz):
-        self.status.set('HOME 도착 · 외부 카메라를 기준 화면과 비슷하게 조정하세요. F11: 전체화면 / Q: 종료')
+        self.status.set('At HOME. Adjust the external camera to match the reference. F11: Fullscreen / Q: Exit')
 
         def update():
             if self.closed:

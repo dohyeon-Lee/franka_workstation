@@ -24,8 +24,8 @@ def ensure_motion_allowed():
     inhibit = PRIVATE_ROOT/'.cache/gello_motion_inhibit.json'
     if inhibit.exists():
         info = json.loads(inhibit.read_text())
-        raise RuntimeError('급격한 움직임/관절 오류 조사 중이므로 GELLO HOME·추종 실행을 차단했습니다. '
-                           '로봇 오류를 해제하거나 재시작하지 마세요. 진단 기록: '+info['report_file'])
+        raise RuntimeError('GELLO HOME and following blocked pending investigation of sudden motion or joint errors. '
+                           'Do not clear robot errors or restart. Diagnostic report: '+info['report_file'])
 
 
 def load_settings(path):
@@ -91,7 +91,7 @@ def run_remote(settings, mode, home_report=None):
                     phase = line.split('=', 1)[1].strip()
                     if mode not in ('calibrate', 'dry-run') or phase not in ('release_torque', 'sample_pose'):
                         raise RuntimeError('Unexpected remote calibration input request')
-                    input('계속하려면 Enter: ')
+                    input('Press Enter to continue: ')
                     process.stdin.write('\n')
                     process.stdin.flush()
                     continue
@@ -135,7 +135,7 @@ def run_remote(settings, mode, home_report=None):
             temporary = destination.with_suffix('.tmp')
             temporary.write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
             os.replace(temporary, destination)
-            print('개인 보정값 저장:', destination, flush=True)
+            print('Saved personal calibration:', destination, flush=True)
         (session/'result.json').write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
     if code or result is None:
         raise RuntimeError('GELLO calibration did not complete. See '+str(session/'run.log'))

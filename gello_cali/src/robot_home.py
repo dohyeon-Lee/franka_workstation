@@ -17,8 +17,8 @@ def acquire_control_lock(path):
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError as exc:
         handle.close()
-        raise RuntimeError('다른 카메라/GELLO 보정·평가 작업이 실행 잠금을 사용 중입니다. '
-                           '이전 작업을 종료하세요. 일시 정지된 작업도 확인하세요: jobs -l') from exc
+        raise RuntimeError('Another camera or GELLO calibration or evaluation session holds the lock. '
+                           'Exit the previous session. Check for suspended jobs with jobs -l') from exc
     except BaseException:
         handle.close()
         raise
@@ -91,10 +91,10 @@ class RobotHome:
                 if 'droid_ros' in self.node.get_node_names():
                     raise RuntimeError('franka_ros/record is running. Stop it before GELLO calibration')
             if cfg['start_delay_s'] > 0:
-                print('HOME 경로를 비워두세요. %.1f초 뒤 Franka HOME 이동을 시작합니다.' % cfg['start_delay_s'], flush=True)
+                print('Clear the HOME path. Franka will move to HOME in %.1f seconds.' % cfg['start_delay_s'], flush=True)
                 time.sleep(cfg['start_delay_s'])
             else:
-                print('Franka HOME 이동을 시작합니다.', flush=True)
+                print('Moving Franka to HOME.', flush=True)
             if self.robot_factory is None:
                 sys.path.insert(0, str(PRIVATE_ROOT))
                 from cam_cali.src.runtime import RobotConnection
@@ -110,7 +110,7 @@ class RobotHome:
             report = wait_settled(self.robot, target, cfg)
             report['nuc_endpoint'] = cfg['nuc_endpoint']
             print(self.settings.get('home_ready_message',
-                  'Franka HOME 도착/정지 확인 완료. 이제 GELLO를 같은 자세로 맞춥니다.'), flush=True)
+                  'Franka has stopped at HOME. Align GELLO with the same pose.'), flush=True)
             return report
         except BaseException:
             self.__exit__(*sys.exc_info())

@@ -73,11 +73,11 @@ class VerificationTests(unittest.TestCase):
         self.state.receive('GELLO', [.3]*7)
         self.now[0] += .4
         self.assertFalse(self.state.accept_button(True))
-        self.assertIn('재시작 대기: J1', self.state.display())
+        self.assertIn('Restart pending: J1', self.state.display())
         self.state.receive_enabled(False)  # A heartbeat must not erase the reason.
-        self.assertIn('재시작 대기: J1', self.state.display())
+        self.assertIn('Restart pending: J1', self.state.display())
         self.state.receive('GELLO', [.1]*7)
-        self.assertIn('재시작 준비 완료', self.state.display())
+        self.assertIn('Ready to restart', self.state.display())
         self.assertFalse(self.state.enabled)  # Alignment alone never enables following.
         self.now[0] += .4
         self.assertTrue(self.state.accept_button(True))

@@ -1,5 +1,5 @@
-# NUC에서는 ~/dohyeon/start_server.sh를 실행해 둡니다(보간 기본 ON).
-# 작업 PC에서는 ./run.sh 하나로 기존 GELLO/record/수집기를 실행합니다.
+# Keep start_server.sh running on the NUC. Interpolation defaults to ON.
+# Run ./run.sh on the workstation to launch GELLO, recording, and collection.
 pipeline:
   gello_config: ../gello_cali/config.yaml
   collector_source: ../droid/ros2/droid_robot_env/droid_robot_env/lerobot_dataset_collector_node.py
@@ -7,44 +7,44 @@ pipeline:
   session_root: ../datasets/collection_sessions
   startup_timeout_s: 180.0
 
-# false: J1/J2 모두 OFF. true: 기존 J1/J2 유지 동작으로 복귀.
+# false disables both J1 and J2 hold. true restores the original hold behavior.
 gello_arm_hold:
   j1_enabled: false
   j2_enabled: true
-  # J2 실측 기존 Goal Current=100. RAM 전류 상한만 절반으로 제한.
+  # Measured J2 Goal Current was 100. Halve only the RAM current limit.
   j2_goal_current_raw: 50
 
 gripper_signal:
-  enabled: true  # false: 기존 연속 입력으로 복귀
-  # 입력 0=놓음, 1=끝까지 당김. 양 끝 5% 이외에는 중간 간격 유지.
+  enabled: true  # Set false to restore continuous input.
+  # 0 is released, 1 is fully squeezed. Hold the middle gap outside the two 5% end zones.
   open_threshold: 0.05
   close_threshold: 0.95
-  middle_value: 0.5  # 85mm 그리퍼 기준 목표 간격 약 42.5mm
+  middle_value: 0.5  # Target gap of about 42.5 mm on an 85 mm gripper.
 
 encoding:
-  # 병렬 인코딩은 유지하고, ROS/PyAV 스레드의 잠금을 복제하는 fork만 피함.
-  # 코덱·화질·FPS·파일 형식은 기존과 동일합니다.
+  # Keep parallel encoding and avoid inheriting ROS and PyAV locks through fork.
+  # Codec, quality, FPS, and file format are unchanged.
   parallel_video_encoding: true
   process_start_method: spawn
 
 saving:
   enabled: true
-  # 손목캠 USB 오류로 녹화 중단 시 결과. UI에서 실행 중 변경 가능.
+  # Outcome if a wrist camera USB error stops recording. Adjustable in the UI.
   wrist_camera_error_outcome: failure
-  # 성공·실패·오류 시 자동 실패 저장 모두 마지막 3초 제외.
-  # 3초 이하인 데모는 저장하지 않음. 0이면 제외 기능 해제.
+  # Trim the last three seconds for successes, failures, and automatic failure saves.
+  # Skip demos no longer than the trim interval. Set to 0 to disable trimming.
   trim_tail_s: 3.0
-  # 성공·실패는 각자 독립된 LeRobot 데이터셋으로 저장합니다.
+  # Store successes and failures in separate LeRobot datasets.
   # datasets/<dataset_name>/success/lerobot, failure/lerobot
-  # 저장 중에도 다음 데모를 녹화합니다. 처리 중인 에피소드를 포함한 대기 한도.
-  # 한도에 도달하면 새 녹화만 잠시 막고 이미 받은 데모는 보존합니다.
+  # Record while saving. The queue limit includes episodes being processed.
+  # At the limit, pause new recordings and keep all accepted demos.
   max_pending_episodes: 3
-  # Linux 저장 스레드/인코더의 CPU 우선순위만 낮춤. 영상 화질/수집 주기는 유지.
+  # Lower only the Linux CPU priority of save workers and encoders. Preserve quality and capture rate.
   worker_nice: 10
 
 ui:
   enabled: true
-  # 기본값은 수집기와 같은 Python입니다. 별도 환경이 필요한 경우에만 python에 절대 경로를 지정하세요.
+  # Defaults to the collector interpreter. Set python to an absolute path for a separate environment.
   title: "Collect Demo"
   refresh_hz: 10.0
   eef_overlay:
@@ -58,25 +58,25 @@ collector:
   dataset_name: test_demo
   dataset_root: ../datasets
   lerobot_repo_id: local/test_demo
-  language_instruction: "test_demo"  # 예: "빨간 블록을 그릇에 넣기"
+  language_instruction: "test_demo"  # Example: "Put the red block in the bowl."
   operator: dohyeon
   fps: 15.0
 
-# 아래 값만 기존 수집기 설정 위에 적용합니다. 나머지는 기존 YAML 그대로.
+# Only the values below override the collector YAML.
 # collector:
   # dataset_name: coffee_making
   # dataset_root: ../datasets
   # lerobot_repo_id: local/coffee_making
-  # language_instruction: "Brew a cup of coffee using the coffee maker."  # 예: "빨간 블록을 그릇에 넣기"
+  # language_instruction: "Brew a cup of coffee using the coffee maker."  # Example: "Put the red block in the bowl."
   # operator: dohyeon
   # fps: 15.0
 # 
-# 아래 값만 기존 수집기 설정 위에 적용합니다. 나머지는 기존 YAML 그대로.
+# Only the values below override the collector YAML.
 # collector:
 #   dataset_name: coffee_making_v3
 #   dataset_root: ../datasets
 #   lerobot_repo_id: local/coffee_making_v3
-#   language_instruction: "Brew a cup of coffee using the coffee maker."  # 예: "빨간 블록을 그릇에 넣기"
+#   language_instruction: "Brew a cup of coffee using the coffee maker."  # Example: "Put the red block in the bowl."
 #   operator: dohyeon
 #   fps: 15.0
 
@@ -84,6 +84,6 @@ collector:
 #   dataset_name: play_data
 #   dataset_root: ../datasets
 #   lerobot_repo_id: local/play_data
-#   language_instruction: "Freely interact with the objects on the table"  # 예: "빨간 블록을 그릇에 넣기"
+#   language_instruction: "Freely interact with the objects on the table"  # Example: "Put the red block in the bowl."
 #   operator: dohyeon
 #   fps: 15.0

@@ -1,25 +1,25 @@
-# 작업 PC에서 ./run.sh 실행. NUC의 dohyeon/start_server.sh는 켜 두세요.
-# 다른 수집/평가 프로그램은 종료하세요. 시작 시 Franka가 HOME으로 이동합니다.
+# Run ./run.sh on the workstation. Keep the NUC server running.
+# Close other collection and evaluation programs. Franka moves to HOME at startup.
 dataset:
-  # config.yaml 기준 상대 경로 또는 절대 경로.
-  # 기본값: 1ep 학습에 사용한 coffee ep18의 다운로드된 원본 비교 영상.
-  # meta/info.json이 있는 일반 LeRobot 데이터셋 루트도 지정할 수 있습니다.
+  # Use an absolute path or a path relative to config.yaml.
+  # Default: downloaded coffee episode 18 used for single-episode training.
+  # A LeRobot dataset root with meta/info.json also works.
   root: ../../skillVLA_inference/.cache/reference_demo/ep18
   episode_index: 18
-  frame_index: 0  # 이 프레임을 고정 표시합니다. 재생하지 않습니다.
-  video_key: observation.images.image  # 수집 원본은 observation.images.side_view_1_left
+  frame_index: 0  # Display this frame as a still.
+  video_key: observation.images.image  # Original recordings use observation.images.side_view_1_left.
 
 camera:
-  name: side_view_1_left  # 외부 카메라. 시리얼은 기존 DROID 설정에서 읽습니다.
+  name: side_view_1_left  # External camera. DROID provides the serial number.
   resolution: HD2K
   fps: 15
 
 viewer:
-  fullscreen: true  # F11: 전체화면 전환, Esc: 전체화면 해제, Q: 종료
+  fullscreen: true  # F11 toggles fullscreen, Esc leaves fullscreen, Q exits.
   refresh_hz: 15
 
 robot_home:
-  enabled: true  # 일반 실행에서는 항상 HOME 이동. check는 장비에 연결하지 않습니다.
+  enabled: true  # Normal startup moves to HOME. The check command does not connect to hardware.
   nuc_endpoint: tcp://@nuc_ip@:4242
   initialize_controller_if_needed: true
   discovery_wait_s: 2.0

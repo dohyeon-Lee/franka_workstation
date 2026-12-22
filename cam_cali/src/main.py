@@ -235,8 +235,8 @@ def main():
         from src.runtime import CalibrationRuntime
         session = new_session(config)
         print('Session:', session, flush=True)
-        print('자동 캘리브레이션: 카메라/NUC 연결 → HOME → 보드 검출 → 제한 범위 이동/정지/촬영.', flush=True)
-        print('보드는 책상에 고정하세요. 다른 franka_ros/record 프로그램은 종료하고, 로봇의 HOME 및 촬영 경로를 비워두세요.', flush=True)
+        print('Automatic calibration: connect cameras and NUC, move to HOME, detect the board, then move within limits and stop for each capture.', flush=True)
+        print('Secure the board to the table. Stop other franka_ros and recording programs. Clear the HOME and capture paths.', flush=True)
         with CalibrationRuntime(config, move_home=config['motion']['home_on_start']) as runtime:
             capture_automatically(runtime, session)
             if args.command == 'capture':
