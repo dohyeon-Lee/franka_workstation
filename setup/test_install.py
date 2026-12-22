@@ -70,6 +70,15 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(metadata['dependencies'], [
             'opencv-contrib-python>=4.9.0,<4.13.0', 'draccus==0.10.0'])
 
+    def test_charuco_parameters_match_lab_board(self):
+        result = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        params = (self.root / 'droid/droid/misc/parameters.py').read_text().splitlines()
+        self.assertIn('CHARUCOBOARD_COLCOUNT = 14', params)
+        self.assertIn('CHARUCOBOARD_ROWCOUNT = 9', params)
+        self.assertIn('CHARUCOBOARD_CHECKER_SIZE = 0.02', params)
+        self.assertIn('CHARUCOBOARD_MARKER_SIZE = 0.015', params)
+
     def test_config_only(self):
         result = self.invoke()
         self.assertEqual(result.returncode, 0, result.stderr)

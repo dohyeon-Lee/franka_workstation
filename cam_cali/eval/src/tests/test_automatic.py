@@ -355,13 +355,13 @@ class AutomaticTests(unittest.TestCase):
         from src.geometry import make_board
         import cv2
         board, _ = make_board(self.config)
-        image = np.pad(board.generateImage((900, 1400), marginSize=0), 50, constant_values=255)
+        image = np.pad(board.generateImage((1400, 900), marginSize=0), 50, constant_values=255)
         image = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
         views = unittest.mock.Mock()
         keys = [self.config['wrist_camera'], self.config['external_camera']]
         views.read.return_value = {key: image for key in keys}
-        views.info = {key: {'serial': key, 'image_size': [1000, 1500],
-                           'K': [[5000, 0, 500], [0, 5000, 750], [0, 0, 1]]} for key in keys}
+        views.info = {key: {'serial': key, 'image_size': [1500, 1000],
+                           'K': [[5000, 0, 750], [0, 5000, 500], [0, 0, 1]]} for key in keys}
         config = copy.deepcopy(self.config)
         folder = Path(tempfile.mkdtemp(dir=tempfile.gettempdir()))
         config['output_root'] = str(folder / 'sessions')

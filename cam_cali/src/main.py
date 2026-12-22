@@ -217,7 +217,7 @@ def main():
         board, _ = make_board(config)
         destination = private_path(config['output_root']) / 'board_layout_reference.png'
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if not cv2.imwrite(str(destination), board.generateImage((900, 1400), marginSize=0)):
+        if not cv2.imwrite(str(destination), board.generateImage(tuple(100 * n for n in board.getChessboardSize()), marginSize=0)):
             raise ValueError('Cannot save board reference image')
         print('Layout reference only; use the existing 100%-scale physical board:', destination)
         return 0

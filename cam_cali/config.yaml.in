@@ -1,11 +1,10 @@
-# Label: 9x14 | square 20mm | marker 14mm; physical print was scaled down.
-# Ruler measurement: five consecutive full squares = 94-95mm.
-# Use midpoint 94.5/5=18.9mm; marker inferred with the same 14/20 print ratio.
+# Calib.io ChArUco, 9 rows x 14 columns. At full scale, five squares measure 100 mm.
+# Assumes marker IDs 0 to 62 and the non-legacy OpenCV layout.
 board:
-  squares_x: 9
-  squares_y: 14
-  square_m: 0.0189
-  marker_m: 0.01323
+  squares_x: 14
+  squares_y: 9
+  square_m: 0.020
+  marker_m: 0.015
   dictionary: DICT_5X5_100
   # OpenCV 4.6+ layout. True is for pre-4.6 even-row layouts.
   legacy_pattern: false
@@ -31,7 +30,7 @@ apply_results: true
 evaluate_after_calibration: true
 runtime:
   nuc_endpoint: tcp://@nuc_ip@:4242
-  # Detect the printed 14mm markers in full native images, not the resized GUI.
+  # Detect the printed 15 mm markers in full native images, not the resized GUI.
   camera_resolution: HD2K
   camera_fps: 15
   # NUC ./start_server.sh must be running. Reuse an initialized backend;

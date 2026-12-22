@@ -45,7 +45,7 @@ class CalibrationTests(unittest.TestCase):
     def test_board_dimensions_and_layout(self):
         board, _ = make_board(self.config)
         self.assertFalse(board.getLegacyPattern())
-        self.assertEqual(board.getChessboardSize(), (9, 14))
+        self.assertEqual(board.getChessboardSize(), (14, 9))
         self.assertAlmostEqual(board.getMarkerLength(), self.config['board']['marker_m'], places=7)
         square = self.config['board']['square_m']
         np.testing.assert_allclose(board.getChessboardCorners()[0], [square, square, 0])
@@ -53,9 +53,8 @@ class CalibrationTests(unittest.TestCase):
 
     def test_rendered_charuco_detection_and_180_rotation(self):
         board, _ = make_board(self.config)
-        canvas = np.full((1500, 1000), 255, np.uint8)
-        canvas[50:1450, 50:950] = board.generateImage((900, 1400), marginSize=0)
-        K = [[5000, 0, 500], [0, 5000, 750], [0, 0, 1]]
+        canvas = np.pad(board.generateImage((1400, 900), marginSize=0), 50, constant_values=255)
+        K = [[5000, 0, 750], [0, 5000, 500], [0, 0, 1]]
         for image in [canvas, cv2.rotate(canvas, cv2.ROTATE_180)]:
             detection = detect_board(image, K, self.config)
             self.assertGreater(len(detection['ids']), 90)
@@ -64,18 +63,18 @@ class CalibrationTests(unittest.TestCase):
 
     def test_wrong_layout_rejected(self):
         board, _ = make_board(self.config)
-        image = np.pad(board.generateImage((900, 1400), marginSize=0), 50, constant_values=255)
+        image = np.pad(board.generateImage((1400, 900), marginSize=0), 50, constant_values=255)
         wrong = copy.deepcopy(self.config)
-        wrong['board']['legacy_pattern'] = True
+        wrong['board'].update(squares_x=9, squares_y=14)
         with self.assertRaises(ValueError):
-            detect_board(image, [[5000, 0, 500], [0, 5000, 750], [0, 0, 1]], wrong)
+            detect_board(image, [[5000, 0, 750], [0, 5000, 500], [0, 0, 1]], wrong)
 
     def test_diagnostics_preserve_counts_when_quality_gate_rejects(self):
         board, _ = make_board(self.config)
-        image = np.pad(board.generateImage((900, 1400), marginSize=0), 50, constant_values=255)
+        image = np.pad(board.generateImage((1400, 900), marginSize=0), 50, constant_values=255)
         strict = copy.deepcopy(self.config)
         strict['min_charuco_corners'] = 105
-        info = inspect_board(image, [[5000, 0, 500], [0, 5000, 750], [0, 0, 1]], strict)
+        info = inspect_board(image, [[5000, 0, 750], [0, 5000, 500], [0, 0, 1]], strict)
         self.assertFalse(info['ok'])
         self.assertEqual(info['marker_count'], 63)
         self.assertEqual(info['charuco_count'], 104)
