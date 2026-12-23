@@ -1,6 +1,8 @@
 # Keep start_server.sh running on the NUC. Interpolation defaults to ON.
 # Run ./run.sh on the workstation to launch GELLO, recording, and collection.
 pipeline:
+  # HD720 capture rate for both ZED cameras (15, 30, or 60). Dataset FPS is separate.
+  camera_fps: 30
   gello_config: ../gello_cali/config.yaml
   collector_source: ../droid/ros2/droid_robot_env/droid_robot_env/lerobot_dataset_collector_node.py
   collector_config: ../droid/ros2/droid_robot_env/config/lerobot_dataset_collector.yaml

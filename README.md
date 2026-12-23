@@ -27,6 +27,8 @@ Use a **new** environment path for `--full`. For an existing working environment
 
 Follow [Collect demonstrations](docs/use.md) for pre-start checks, recording, saving, and shutdown.
 
+[Watch a saved demo](docs/use.md#watch-a-saved-demo) with `./collect_data/viewer/run.sh`.
+
 ## Repository layout
 
 | Path | Contents |

@@ -30,28 +30,41 @@ def main():
     args = cli.parse_args()
     manifest = json.loads((ROOT / 'setup/droid_files.json').read_text())
     missing = {}
+    upgrades = {}
     for name, spec in manifest.items():
         dest = ROOT / name
         if not dest.resolve().is_relative_to(ROOT) or dest.is_symlink():
             raise SystemExit(f'Unsafe destination {name}')
         if dest.exists():
-            if sha256(dest.read_bytes()).hexdigest() != spec['sha256']:
+            digest = sha256(dest.read_bytes()).hexdigest()
+            if digest == spec.get('previous_sha256'):
+                upgrades[dest] = spec
+            elif digest != spec['sha256']:
                 raise SystemExit(f'Local changes in {name}. Back up and resolve manually.')
         else:
             missing[dest] = spec
-    if not missing:
+    if not missing and not upgrades:
         return
     if args.check:
-        raise SystemExit('Missing DROID files. Run python3 setup/prepare_droid.py first.')
+        raise SystemExit('Missing or outdated DROID files. Run python3 setup/prepare_droid.py first.')
     with TemporaryDirectory() as tmp:
         source = args.source
         if source is None:
             source = Path(tmp)
             subprocess.run(['git', 'init', '-q', str(source)], check=True)
             subprocess.run(['git', '-C', str(source), 'fetch', '--depth=1', URL, REV], check=True)
-        files = {path: assemble(source, spec) for path, spec in missing.items()}
+        files = {path: assemble(source, spec) for path, spec in (missing | upgrades).items()}
         for dest, data in files.items():
             dest.parent.mkdir(parents=True, exist_ok=True)
+            if dest in upgrades:
+                # Only replace a known, unmodified generated version.
+                with TemporaryDirectory(dir=dest.parent) as folder:
+                    staged = Path(folder) / dest.name
+                    staged.write_bytes(data)
+                    if dest.is_symlink() or sha256(dest.read_bytes()).hexdigest() != upgrades[dest]['previous_sha256']:
+                        raise SystemExit(f'Local changes in {dest}. Back up and resolve manually.')
+                    staged.replace(dest)
+                continue
             with dest.open('xb') as output:
                 output.write(data)
     print(f'Prepared {len(files)} local DROID files.')

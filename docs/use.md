@@ -51,6 +51,12 @@ Under `datasets/<dataset_name>/`, open `success/lerobot/` or `failure/lerobot/`.
 
 If a session fails, keep the NUC logs and the session's `ui.log`, `collector.log`, and `teleop.log` under `datasets/collection_sessions/`. Preserve any files in `pending_saves`.
 
+## Watch a saved demo
+
+Run `./collect_data/viewer/run.sh` from the repository root. The viewer reads local files and needs no robot, NUC, or cameras.
+
+Choose an episode from the dropdown to see the wrist and external views together. Use **Open folder** for another dataset or **Refresh** to find new recordings. Press **Space** to play or pause and **Left** or **Right** to step one frame.
+
 ## 5. Verify a saved demo
 
 From the repository root, replace the example path with the split you saved.

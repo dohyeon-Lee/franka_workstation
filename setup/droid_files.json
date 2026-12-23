@@ -58,8 +58,15 @@
   },
   "droid/droid/camera_utils/camera_readers/zed_camera.py": {
     "source": "droid/camera_utils/camera_readers/zed_camera.py",
-    "sha256": "fe2829e6455b5989f56500a6d683aed550aa0d8e4af2f502224955a8db508da6",
+    "sha256": "db2f0ae71933bcf15c734b759a4e98e710de923db0b1548de70132f683a09ce4",
     "edits": [
+      [
+        0,
+        0,
+        [
+          "import os\n"
+        ]
+      ],
       [
         11,
         11,
@@ -109,6 +116,22 @@
           "        camera_fps=15,\n",
           "        camera_image_flip=sl.FLIP_MODE.OFF,\n",
           "    )\n"
+        ]
+      ],
+      [
+        109,
+        112,
+        [
+          "        params = standard_params.copy()\n",
+          "        if \"FRANKA_ZED_CAPTURE_FPS\" in os.environ:\n",
+          "            params[\"camera_fps\"] = int(os.environ[\"FRANKA_ZED_CAPTURE_FPS\"])\n",
+          "        if self._current_params != params:\n",
+          "            self._configure_camera(params)\n",
+          "        # A ZED can retain manual settings from a previous session.\n",
+          "        status = self._cam.set_camera_settings(sl.VIDEO_SETTINGS.AEC_AGC, 1)\n",
+          "        if status != sl.ERROR_CODE.SUCCESS:\n",
+          "            self.disable_camera()\n",
+          "            raise RuntimeError(f\"ZED {self.serial_number}: cannot enable auto exposure and gain: {status}\")\n"
         ]
       ],
       [
@@ -166,7 +189,8 @@
           "            }\n"
         ]
       ]
-    ]
+    ],
+    "previous_sha256": "fe2829e6455b5989f56500a6d683aed550aa0d8e4af2f502224955a8db508da6"
   },
   "droid/droid/camera_utils/info.py": {
     "source": "droid/camera_utils/info.py",

@@ -57,6 +57,9 @@ def load_config(path):
     validate_gripper_signal(cfg.get('gripper_signal', {}))
     validate_arm_hold(cfg.get('gello_arm_hold', True))
     pipeline = cfg['pipeline']
+    camera_fps = pipeline.setdefault('camera_fps', 60)
+    if type(camera_fps) is not int or camera_fps not in (15, 30, 60):
+        raise ValueError('pipeline.camera_fps must be 15, 30, or 60 for HD720')
     for key in ('gello_config', 'collector_source', 'collector_config', 'session_root'):
         value = Path(pipeline[key]).expanduser()
         pipeline[key] = str((path.parent/value).resolve())
@@ -201,6 +204,7 @@ def prepare_collector(cfg, session):
 
 def worker(config_path, session):
     cfg = load_config(config_path)
+    os.environ['FRANKA_ZED_CAPTURE_FPS'] = str(cfg['pipeline']['camera_fps'])
     workflow, verification = gello_modules()
     workflow.ensure_motion_allowed()
     settings = workflow.load_settings(cfg['pipeline']['gello_config'])
