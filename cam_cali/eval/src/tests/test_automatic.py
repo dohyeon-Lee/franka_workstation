@@ -163,6 +163,24 @@ class AutomaticTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_workspace(pose, self.config, self.origin)
 
+    def test_session_aware_startup(self):
+        for mode, allowed, starts in [('idle', True, True), ('recovery', True, True),
+                                      ('active', True, False), ('active', False, False),
+                                      ('starting', True, False), ('recovery', False, False)]:
+            with self.subTest(mode=mode, allowed=allowed):
+                client = FakeRPC(fresh=mode != 'active')
+                methods = client._zerorpc_list()
+                client._zerorpc_list = lambda: methods + ['controller_status']
+                client.controller_status = lambda: dict(state=mode, session='current')
+                client.launch_controller = lambda key, **kw: client.calls.append(key)
+                if mode == 'active' or starts:
+                    RobotConnection(self.config, allowed, client=client)
+                    self.assertEqual(client.calls, ['current', 'launch_robot'] if starts else [])
+                else:
+                    with self.assertRaises(RuntimeError):
+                        RobotConnection(self.config, allowed, client=client)
+                    self.assertEqual(client.calls, ['close'])
+
     def test_existing_backend_and_eval_never_initialize_or_move(self):
         client = FakeRPC()
         robot = RobotConnection(self.config, allow_initialize=False, client=client)

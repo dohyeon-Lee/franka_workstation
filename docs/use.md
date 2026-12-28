@@ -57,6 +57,12 @@ Under `datasets/<dataset_name>/`, open `success/lerobot/` or `failure/lerobot/`.
 
 If a session fails, keep the NUC logs and the session's `ui.log`, `collector.log`, and `teleop.log` under `datasets/collection_sessions/`. Preserve any files in `pending_saves`.
 
+## Restart after an error
+
+Exit the workstation program and let pending saves finish. Resolve the error before restarting. After a collision or stop, follow the lab recovery procedure and check Desk, the tool and the HOME path.
+
+Leave the updated NUC server running. If a controller exited, wait for **RPC ready** in the NUC terminal. Start a new session with `./collect_data/run.sh`. Healthy controllers are reused. A replacement requires fresh preflight checks. Startup can move the robot to HOME. If the NUC reports a shutdown or authentication error, inspect the NUC before retrying.
+
 ## Watch a saved demo
 
 Run `./collect_data/viewer/run.sh` from the repository root. The viewer reads local files and needs no robot, NUC, or cameras.

@@ -42,17 +42,34 @@ class RobotConnection:
             required = {'get_robot_state', 'update_teleop_pose', 'update_joints', 'is_running_policy'}
             if not required.issubset(methods):
                 raise ValueError('NUC is missing required RPC methods: ' + str(sorted(required - set(methods))))
-            try:
+            can_start = allow_initialize and config['runtime']['initialize_controller_if_needed']
+            if 'controller_status' in methods:
+                status = client.controller_status()
+                mode = status['state']
+                if mode != 'active':
+                    if not can_start or mode not in ('idle', 'recovery') or not status.get('session'):
+                        raise RuntimeError(f'NUC controller is {mode}. No initialization allowed.')
+                    # The RPC process may have changed since the first preflight.
+                    # Recheck the hardware after obtaining the new session ID.
+                    if mode == 'recovery' and self.hardware:
+                        check_home(config)
+                    print(f'NUC {mode}: starting one controller session after preflight.', flush=True)
+                    client.launch_controller(status['session'], timeout=30)
+                    client.launch_robot(timeout=30)
                 self.state()
-            except Exception as exc:
-                # Only the known fresh-server condition permits initialization.
-                missing = 'AttributeError' in str(exc) and any(name in str(exc) for name in ("'_robot'", "'_gripper'"))
-                if not (allow_initialize and missing and config['runtime']['initialize_controller_if_needed']):
-                    raise
-                print('Fresh NUC server: initializing existing DROID controllers (no restart of an initialized backend).', flush=True)
-                client.launch_controller(timeout=30)
-                client.launch_robot(timeout=30)
-                self.state()
+            else:
+                # Older NUC versions signal a fresh backend through missing interfaces.
+                try:
+                    self.state()
+                except Exception as exc:
+                    missing = 'AttributeError' in str(exc) and any(
+                        name in str(exc) for name in ("'_robot'", "'_gripper'"))
+                    if not (can_start and missing):
+                        raise
+                    print('Initializing a fresh legacy NUC controller.', flush=True)
+                    client.launch_controller(timeout=30)
+                    client.launch_robot(timeout=30)
+                    self.state()
         except BaseException:
             client.close()
             raise
