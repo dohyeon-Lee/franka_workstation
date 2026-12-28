@@ -74,6 +74,8 @@ python3 setup/prepare_droid.py
 ./install.sh --verify
 ```
 
+A full install prepares the ZED camera code automatically. For an existing installation, the first command above updates the known previous version and stops if it finds local edits. Running `./install.sh` alone only regenerates settings.
+
 The installer overwrites generated files under `.local/`, DROID's `parameters.py`, and the GELLO and camera calibration YAML files. Edit the corresponding `config.yaml.in` template to keep custom calibration settings. Manage `collect_data/config.yaml` separately.
 
 ## Switch environments

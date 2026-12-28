@@ -67,6 +67,10 @@ class EpisodeFlow:
     def _button(self,key):
         if key=='record':
             if self.phase=='ready':
+                status_file = self.folder/'status.json'
+                if status_file.exists() and json.loads(status_file.read_text()).get('j2_pending'):
+                    self.owner.get_logger().warning('Align J2 at HOME and wait for J2 hold ON before Record.')
+                    return
                 if not self.state.accept_button(True):
                     self.owner.get_logger().warning('Align GELLO with Franka before pressing Record.')
                     return

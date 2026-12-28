@@ -21,6 +21,7 @@ class VerificationTests(unittest.TestCase):
         self.settings['diagnostics']['enabled'] = False
         self.settings['startup_turn_alignment']['enabled'] = False
         self.result = {'applied': True, 'parameter_semantics': 'demo_gello_fixed_offsets',
+                       'reference_joints_rad': self.settings['calibration']['reference_joints_rad'],
                        'joint_offsets_deg': [0.]*7,
                        'joint_signs': self.settings['calibration']['expected_joint_signs']}
         self.demo_info = {'package_prefix': self.settings['connection']['driver_prefix'],
@@ -270,7 +271,7 @@ class VerificationTests(unittest.TestCase):
         class Child:
             def __init__(inner, args, log_path, remote=False, env=None):
                 inner.remote, inner.log_path = remote, log_path
-                log_path.write_text('')
+                log_path.write_text('GELLO_J2_HOME_HOLD_ON' if remote else '')
                 children.append(inner)
                 events.append('start-gello' if remote else 'start-franka')
                 if not remote:
@@ -290,6 +291,9 @@ class VerificationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             private = Path(temp)
             (private/'.cache').mkdir()
+            hold = Path('collect_data/src/gello_arm_hold.py')
+            (private/hold).parent.mkdir(parents=True)
+            (private/hold).write_bytes((verification.PRIVATE_ROOT/hold).read_bytes())
             session = private/'datasets/calibration/test'
             session.mkdir(parents=True)
             result = dict(self.result, _session_directory=str(session))

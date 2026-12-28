@@ -51,7 +51,15 @@ def alias_ssh_arguments(settings, bootstrap, pty=False):
 def driver_arguments(settings, result):
     if settings.get('gripper_signal', {}).get('enabled', False):
         settings = dict(settings, _gripper_signal_source=(PRIVATE_ROOT/'collect_data/src/gripper_signal.py').read_text())
-    if settings.get('gello_arm_hold', True) is not True:
+    # Standalone verification keeps J1 active. Collection supplies its own J1 flag.
+    hold = settings.get('gello_arm_hold', dict(j1_enabled=True, j2_enabled=True, j2_goal_current_raw=50))
+    if isinstance(hold, dict) and hold['j2_enabled']:
+        home = result['reference_joints_rad'][1]
+        if not math.isfinite(home) or home != settings['calibration']['reference_joints_rad'][1]:
+            raise ValueError('J2 HOME differs from the saved calibration')
+        hold = dict(hold, home_rad=home, tolerance_rad=settings['verification']['max_start_joint_error_rad'])
+    settings = dict(settings, gello_arm_hold=hold)
+    if hold is not True:
         settings = dict(settings, _arm_hold_source=(PRIVATE_ROOT/'collect_data/src/gello_arm_hold.py').read_text())
     if result.get('parameter_semantics') != 'demo_gello_fixed_offsets':
         raise ValueError('Saved calibration must use installed demo fixed offsets, not user trim')
@@ -80,6 +88,8 @@ class JointState:
         self.enabled = None
         self.ready = False
         self.blocked_start = False
+        self.j2_pending = False
+        self.j2_confirmed = False
         self.last_press = -math.inf
 
     def receive(self, name, values):
@@ -102,7 +112,7 @@ class JointState:
         if not pressed or not self.ready or self.clock()-self.last_press < .3:
             return False
         if self.enabled is not True:
-            if not self.fresh():
+            if self.j2_pending or not self.fresh():
                 return False
             if max(abs(v) for v in self.joint_difference()) > self.cfg['max_start_joint_error_rad']:
                 self.blocked_start = True
@@ -119,6 +129,11 @@ class JointState:
             values = self.latest[name][0]
             lines.append('%-9s' % name+''.join('%9.2f' % (0 if abs(v)<.005 else v) for v in values))
         lines.append('GELLO-F  '+''.join('%9.2f' % (0 if abs(v)<.005 else v) for v in self.joint_difference()))
+        if self.j2_pending:
+            limit = math.degrees(self.cfg['max_start_joint_error_rad'])
+            lines.append(f'J2 hold pending. Support GELLO. Torque engages within +/-{limit:.1f} deg of HOME.')
+        elif self.j2_confirmed:
+            lines.append('J2 HOME hold ON.')
         if self.blocked_start and not self.enabled:
             differences = [abs(v) for v in self.joint_difference()]
             joint = max(range(7), key=lambda j: differences[j])
@@ -146,7 +161,9 @@ class Child:
 
     def check(self):
         if self.process.poll() is not None:
-            raise RuntimeError('Verification process exited. See '+str(self.log_path))
+            lines = self.log_path.read_text(errors='replace').splitlines()
+            cause = next((line for line in reversed(lines) if 'Failed to start:' in line or 'RuntimeError:' in line), '')
+            raise RuntimeError(f'Verification process exited. {cause} See {self.log_path}')
 
     def stop(self):
         try:
@@ -217,7 +234,6 @@ def save_startup_alignment(child, session):
             report = json.loads(line.split('=', 1)[1])
             (session/'startup_alignment.json').write_text(json.dumps(report, indent=2)+'\n')
             print('Startup turn corrections J1..J7: '+str(report['encoder_turn_shifts']), flush=True)
-            return
 
 
 def run_verification(settings, result, on_ready=None, on_status=None):
@@ -274,13 +290,20 @@ def _run_verification(settings, result, diagnostics=None, on_ready=None, on_stat
         print('GELLO joint QoS: '+cfg['joint_profile'],flush=True)
         if int(os.environ.get('ROS_DOMAIN_ID', '0')) != cfg['ros_domain_id']:
             raise ValueError('Active ROS_DOMAIN_ID differs from verification setting')
-        print('\nCalibration applied. Starting the GELLO driver. Support GELLO as the startup hold engages.', flush=True)
+        print('\nCalibration applied. Starting the GELLO driver. Support GELLO. J2 hold can engage immediately near HOME.', flush=True)
         print('Verification log:', session, flush=True)
         gello = Child(args, session/'verification_gello.log', remote=True, env=env)
         wait_ready(rclpy, node, state, [gello], cfg['startup_timeout_s'], gello_only=True, stable_s=cfg['driver_settle_s'])
         save_startup_alignment(gello, session)
         franka = Child(robot_arguments(), session/'verification_franka.log', env=franka_env)
         wait_ready(rclpy, node, state, [gello, franka], cfg['startup_timeout_s'])
+        hold = settings.get('gello_arm_hold', {'j2_enabled': True})
+        state.j2_pending = isinstance(hold, dict) and hold['j2_enabled']
+        def check_hold():
+            if state.j2_pending and 'GELLO_J2_HOME_HOLD_ON' in gello.log_path.read_text(errors='replace'):
+                state.j2_pending = False
+                state.j2_confirmed = True
+        check_hold()
         state.ready = True
         print('Ready for verification. Following OFF. Align GELLO with Franka. Press Record to toggle following. Ctrl+C to exit.', flush=True)
         print('The data collector will stay off. Keep this terminal open during verification.', flush=True)
@@ -296,6 +319,7 @@ def _run_verification(settings, result, diagnostics=None, on_ready=None, on_stat
             if not state.fresh():
                 raise RuntimeError('Robot/GELLO/status topic became stale; stopping verification')
             if time.monotonic()-last_display >= .2:
+                check_hold()
                 if on_status is not None:
                     on_status(state)
                 prefix = '\033[H\033[J' if sys.stdout.isatty() else ''

@@ -126,7 +126,7 @@ class LauncherTests(unittest.TestCase):
     def test_worker_reuses_existing_verify_workflow_without_recalibration(self):
         events=[]
         settings={'verification':{'max_start_joint_error_rad':.2}}
-        state=SimpleNamespace(enabled=False,blocked_start=False,fresh=lambda:True,
+        state=SimpleNamespace(enabled=False,blocked_start=False,j2_pending=False,j2_confirmed=False,fresh=lambda:True,
                               joint_difference=lambda:[0]*7,display=lambda:'Following: OFF')
         def workflow_run(gello_settings, mode, verifier):
             events.append(mode)
@@ -151,7 +151,7 @@ class LauncherTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);(root/'.cache').mkdir()
             cfg=copy.deepcopy(self.cfg);cfg['pipeline']['session_root']=str(root/'sessions')
-            cfg['collector']['dataset_root']=str(root/'datasets')
+            cfg['collector'].update(dataset_root=str(root/'datasets'), dataset_name='test_demo', language_instruction='Test')
             cfg['pipeline']['startup_timeout_s']=1.
             def popen(args,**kwargs):
                 if '--worker' in args:

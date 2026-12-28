@@ -22,7 +22,13 @@ Calibrate GELLO before collection if calibration is missing or the hardware has 
 
 ## 2. Choose a dataset
 
-In the `collector` section of `collect_data/config.yaml`, check `dataset_name`, `language_instruction`, `lerobot_repo_id`, and `dataset_root`. The default directory is `datasets/test_demo`. Use a new name when changing tasks or calibration modes.
+Choose a folder in the startup window. For a new task, enter a folder name and a language instruction. The collector sets the local dataset ID automatically. Use a new folder when switching calibration modes.
+
+**Delete** moves the entire folder to `datasets/.trash/`. You can undo this in the same window.
+
+In `collect_data/config.yaml`, `pipeline.camera_fps` sets the capture rate for both HD720 cameras (15, 30, or 60 FPS). The default is 30 FPS. `collector.fps` sets the dataset rate separately (15 FPS by default). Collection enables automatic exposure and gain on both cameras.
+
+Set `collector.record_camera_extrinsics` in `collect_data/config.yaml` before launching.
 
 | `record_camera_extrinsics` | Recording mode |
 |---|---|
@@ -37,7 +43,7 @@ In the `collector` section of `collect_data/config.yaml`, check `dataset_name`, 
 ./collect_data/run.sh
 ```
 
-1. Check both live views and confirm **Following OFF**. Resolve any red errors before recording.
+1. Support GELLO and clear the HOME path before clicking **Start session**. J2 hold can engage near HOME. Check both live views and confirm **Following OFF**. Resolve any red errors before recording.
 2. Align GELLO with the Franka pose. Check every joint indicator.
 3. Press **Record** to start following and recording.
 4. Press **Green** to save a success. Press **Fail** or **Record** again to save a failure. Following stops and the robot returns to HOME. Keep the path clear.
@@ -55,7 +61,19 @@ If a session fails, keep the NUC logs and the session's `ui.log`, `collector.log
 
 Run `./collect_data/viewer/run.sh` from the repository root. The viewer reads local files and needs no robot, NUC, or cameras.
 
-Choose an episode from the dropdown to see the wrist and external views together. Use **Open folder** for another dataset or **Refresh** to find new recordings. Press **Space** to play or pause and **Left** or **Right** to step one frame.
+Choose a folder, then an episode to see the wrist and external views together. Use **Open folder** for another dataset or **Refresh** to find new recordings. Press **Space** to play or pause and **Left** or **Right** to step one frame.
+
+### Send one folder to Hugging Face (optional)
+
+Playback works without an HF account. To upload, create a private Hugging Face dataset and set up the viewer once.
+
+```bash
+cp -n collect_data/viewer/config.example.yaml collect_data/viewer/config.yaml
+```
+
+Set `hf.repo_id` to `owner/dataset-name` in the copy. Set `HF_TOKEN` in your environment or enter a write token in the ignored local file. Never commit the token.
+
+After collection exits, select one folder and choose **Success only** or **Success + Failure**. Episode selection only controls playback. Click **Send to HF**, review the destination and changes, then confirm. Identical files are skipped. Missing files and compatible metadata updates are sent. Conflicting or remote-only files block the upload.
 
 ## 5. Verify a saved demo
 

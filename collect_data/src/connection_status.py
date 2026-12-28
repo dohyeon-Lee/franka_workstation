@@ -57,6 +57,8 @@ def timeout_message(ages, limit, camera_ages=None, usb_disconnected=()):
         if 'GELLO' in stale:reason+=' GELLO joint updates also stopped.'
     elif set(stale)=={'GELLO'}:
         reason='GELLO joint updates stopped. Check the device and ROS 2 network.'
+    elif len(cameras)>1 and 'GELLO' not in stale:
+        reason='Robot state and both camera streams delayed. Cause unconfirmed. Check the NUC controller log.'
     elif cameras and 'GELLO' not in stale:
         reason=' - '.join(cameras)+' video and robot state delayed. Check camera input. USB disconnect unconfirmed.'
     elif 'GELLO' in stale and len(stale)>1:
@@ -67,9 +69,18 @@ def timeout_message(ages, limit, camera_ages=None, usb_disconnected=()):
     return reason+(' ('+detail+')' if detail else '')+' HOME will not start.'
 
 
+def controller_error(folder):
+    try:
+        return json.loads((Path(folder)/'controller_stop.json').read_text()).get('error')
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def session_failure(folder):
     """Retain the collector diagnosis when the supervisor stops its children."""
     folder=Path(folder)
+    diagnosis=controller_error(folder)
+    if diagnosis:return diagnosis
     try:
         flow=json.loads((folder/'episode_flow.json').read_text())
         if flow.get('error'):return flow['error']

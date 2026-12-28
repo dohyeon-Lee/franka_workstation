@@ -13,12 +13,11 @@ def validate_startup_alignment(cfg):
         raise ValueError('Startup reference distance must be between 0 and 180 degrees')
 
 
-def align_startup_offsets(raw_rad, result, max_distance_deg):
+def align_startup_offsets(raw_rad, result, max_distance_deg, j2_home_hold=False):
     """Choose one encoder turn at startup; never wrap subsequent commands.
 
-    Only passive J3..J7 need a turn correction. The installed node drives
-    J1/J2 to their offset (zero hold) during mode/torque initialization, so
-    altering their offsets here would also alter hardware goals.
+    J2 may change turns only with the guarded HOME hold hook.
+    Its raw goal and offset must shift together to preserve the reported angle.
     """
     raw = np.asarray(raw_rad, float)[:7]
     offsets = np.asarray(result['joint_offsets_deg'], float)
@@ -34,6 +33,8 @@ def align_startup_offsets(raw_rad, result, max_distance_deg):
     delta = np.degrees(raw) - reference_raw_deg
     turns = np.zeros(7, dtype=int)
     turns[2:] = np.rint(delta[2:] / 360.).astype(int)
+    if j2_home_hold:
+        turns[1] = round(delta[1] / 360.)
     residual = delta - turns * 360.
     ambiguous = [i+1 for i in range(2, 7) if abs(residual[i]) > max_distance_deg]
     if ambiguous:
@@ -47,8 +48,8 @@ def align_startup_offsets(raw_rad, result, max_distance_deg):
               'encoder_turn_shifts': turns.tolist(),
               'runtime_joint_offsets_deg': effective.tolist(),
               'startup_reference_residual_deg': residual.tolist(),
-              'active_joint_offsets_unchanged': [1, 2],
-              'note': 'One-time whole-turn selection for passive joints; runtime offsets stay fixed.'}
+              'active_joint_offsets_unchanged': [1] if turns[1] else [1, 2],
+              'note': 'One-time whole-turn selection; runtime offsets stay fixed.'}
     runtime = dict(result, joint_offsets_deg=effective.tolist())
     return runtime, report
 

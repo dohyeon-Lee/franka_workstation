@@ -59,6 +59,15 @@ class StartupAlignmentTests(unittest.TestCase):
             np.testing.assert_allclose(output,self.home,atol=1e-12)
             self.assertEqual(report['encoder_turn_shifts'], shifts)
 
+    def test_j2_turn_shift_preserves_home_and_far_start_allows_alignment(self):
+        for shift, delta in [(-360, 0), (0, -85.61)]:
+            raw = self.raw.copy()
+            raw[1] += math.radians(shift + delta)
+            runtime, report = align_startup_offsets(raw, self.result, 170., j2_home_hold=True)
+            self.assertAlmostEqual(runtime['joint_offsets_deg'][1], self.offsets[1] + shift)
+            self.assertAlmostEqual(report['startup_reference_residual_deg'][1], delta)
+            self.assertEqual(self.result['joint_offsets_deg'][1], self.offsets[1])
+
     def test_crossing_180_degrees_after_startup_stays_continuous(self):
         for joint, angles in [(5,[179.9,180.1]), (3,[-179.9,-180.1])]:
             start = self.raw.copy()

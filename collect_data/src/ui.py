@@ -9,6 +9,7 @@ import re
 import time
 
 import yaml
+from connection_status import controller_error
 
 
 
@@ -53,6 +54,17 @@ class Progress:
     def success_duration_s(self):
         return self.existing_success_duration_s+sum(
             entry['frames']/self.fps for entry in self.saved.values() if entry['success'])
+
+    def stopped_note(self):
+        if self.error and 'Failed to save episode' in self.error:
+            return 'Collection stopped. ' + self.error
+        for entries, status in ((self.pending, 'saving'), (self.saved, 'saved')):
+            if self.episode in entries:
+                item = entries[self.episode]
+                label = 'Success' if item['success'] else 'Failure'
+                note = f"Collection stopped. Episode {self.episode} {status} as {label} ({item['frames']} frames)."
+                return note + (' Wait for pending saves before exiting.' if self.pending else '')
+        return 'Collection stopped. Check the error below and the session logs.'
 
     def feed(self, line):
         line = re.sub(r'\x1b\[[0-9;]*[A-Za-z]', '', line)
@@ -156,7 +168,12 @@ class Window:
         ttk.Label(top,text='Demo Collection',style='Title.TLabel').pack(side='left')
         self.phase=ttk.Label(top,text='Connecting',style='Value.TLabel');self.phase.pack(side='right')
         trim=float(self.cfg.get('saving',{}).get('trim_tail_s',0.))
-        caption=params['dataset_name']+'  -  '+str(params['fps'])+' FPS'
+        ttk.Label(top,text=params['dataset_name'],font=('DejaVu Sans',13,'bold'),
+                  foreground='#12664f').pack(side='left',padx=20)
+        instruction = ttk.Label(body,text=params.get('language_instruction',''),justify='left')
+        instruction.pack(anchor='w',pady=(5,0))
+        body.bind('<Configure>',lambda e:instruction.configure(wraplength=max(300,e.width-50)))
+        caption=str(params['fps'])+' FPS'
         if params.get('record_camera_extrinsics', True) is False:
             caption += '  -  Uncalibrated cameras / EEF overlay off'
         if trim:caption+='  -  Trim last %g s from each saved episode'%trim
@@ -294,7 +311,8 @@ class Window:
         name={'record':'RECORD','success':'GREEN','failed':'FAIL'}[key]
         self.last_button=time.strftime('%H:%M:%S')+'  '+name+' pressed'
 
-    def update_joint_alignment(self,flow,phase):
+    def update_joint_alignment(self,flow,phase,status):
+        pending = status.get('j2_pending', False)
         packet=flow.get('joint_alignment',{})
         differences=packet.get('differences_rad',[])
         limit=packet.get('limit_rad',0.)
@@ -308,6 +326,10 @@ class Window:
             if not fresh:
                 badge.configure(text='J%d\n-'%(i+1),bg='#e2e8ee',fg='#607080')
                 continue
+            if i == 1 and pending:
+                delta = status['j2_deg'] - status['j2_home_deg']
+                badge.configure(text='J2 HOME\n%+.1f deg' % delta, bg='#fff3bf', fg='#854d0e')
+                continue
             aligned=abs(differences[i])<=limit
             if not aligned:outside.append('J%d'%(i+1))
             badge.configure(text='J%d\n%+.1f deg'%(i+1,math.degrees(differences[i])),
@@ -315,6 +337,9 @@ class Window:
                             fg='#2b8a3e' if aligned else '#c92a2a')
         if not fresh:
             caption='Joint alignment - Waiting for fresh data'
+        elif pending:
+            caption=(f'Record unavailable: J2 hold engages within +/-{math.degrees(limit):.1f} deg of HOME. '
+                     'Other joints show GELLO - Franka.')
         else:
             state=('Align joints  '+', '.join(outside)) if outside else 'All joints aligned'
             if flow.get('phase')=='homing':state='Returning HOME - '+state
@@ -335,13 +360,13 @@ class Window:
         self.phase.configure(text={'preparing':'Connecting','collector_starting':'Starting collector','running':'Ready','finalizing':'Finishing','closed':'Closed','error':'Session error'}.get(phase,phase))
         flow_path=self.session/'episode_flow.json'
         flow=json.loads(flow_path.read_text()) if flow_path.is_file() else {}
-        self.update_joint_alignment(flow,phase)
+        self.update_joint_alignment(flow,phase,status)
         if phase=='running':
             self.phase.configure(text={'waiting':'Starting collector','ready':'Ready','starting':'Starting recording and following',
                 'following':'Recording and following','stopping':'Stopping recording and following','homing':'Moving HOME','error':'Session error'}.get(flow.get('phase'),'Preparing'))
         self.control_value.configure(text='Serialization ON - Smoothing ON' if flow else 'Connecting controls')
         self.values['following'].configure(text='ON' if status.get('following') else 'OFF',foreground='#087f5b' if status.get('following') else '#607080')
-        if phase == 'error':
+        if phase == 'error' or flow.get('error'):
             self.control_value.configure(text='Control status unavailable')
             self.values['following'].configure(text='Unknown', foreground='#b42318')
         elapsed=time.monotonic()-p.started if p.recording and p.started is not None else 0.
@@ -363,19 +388,24 @@ class Window:
         if busy!=self.busy:
             self.bar.start(12) if busy else self.bar.stop();self.busy=busy
         note='Align GELLO, then press Record to start following and recording.' if phase=='running' and p.episode is None else p.note
+        if phase=='running' and status.get('j2_pending'):
+            self.phase.configure(text='Align J2')
+            note=(f"J2 angle {status['j2_deg']:+.1f} deg. Guide to {status['j2_home_deg']:+.1f} deg "
+                  "while supporting GELLO. Torque engages immediately in range.")
+        elif phase=='running' and status.get('j2_confirmed') and p.episode is None:
+            note='J2 HOME hold ON. Align all joints before pressing Record.'
         if phase=='running' and p.saving and not p.recording:
             capacity=self.cfg.get('saving',{}).get('max_pending_episodes',3)
             enabled=self.cfg.get('saving',{}).get('enabled',True)
             note=('Save queue full. Wait for one episode to finish saving.' if len(p.pending)>=capacity else
                   'Saving in the background. Press Record to start the next episode.') if enabled else 'Wait for saving to finish before recording again.'
-        if phase == 'error':
-            note = 'Collection stopped. Check the error below and the session logs.'
-        elif flow.get('error'):
-            note='Collection stopped. Check the error below and wait for pending saves before exiting.'
+        if phase == 'error' or flow.get('error'):
+            note = p.stopped_note()
         elif flow.get('phase')=='homing':
             note='Returning HOME. Wait for completion, then align GELLO and press Record.'
-        self.note.configure(text=note if not self.exit_sent else 'Finishing pending saves before exit...')
-        self.error.configure(text=flow.get('error') or state.get('error') or p.error or ('Align the joints before pressing Record to enable following.' if status.get('blocked') else ''))
+        self.note.configure(text=note if not self.exit_sent or phase=='error' or flow.get('error') else 'Finishing pending saves before exit...')
+        diagnosis = controller_error(self.session) if flow.get('error') or phase == 'error' else None
+        self.error.configure(text=diagnosis or flow.get('error') or state.get('error') or p.error or ('Align the joints before pressing Record to enable following.' if status.get('blocked') else ''))
         if not self.exit_sent:self.button.configure(state='disabled' if p.recording else 'normal')
         for key,panel in self.panels.items():
             now=time.monotonic();received=self.received.get(key)

@@ -12,6 +12,7 @@ pipeline:
 # false disables both J1 and J2 hold. true restores the original hold behavior.
 gello_arm_hold:
   j1_enabled: false
+  # Support J2 near the calibrated HOME pose before launch.
   j2_enabled: true
   # Measured J2 Goal Current was 100. Halve only the RAM current limit.
   j2_goal_current_raw: 50
@@ -55,11 +56,7 @@ ui:
     eval_config: ../cam_cali/eval/config.yaml
 
 collector:
-  # Use a new dataset_name when switching between calibrated and uncalibrated data.
+  # Choose a folder and language instruction in the startup window.
   record_camera_extrinsics: false
-  dataset_name: test_demo
-  dataset_root: ../datasets
-  lerobot_repo_id: local/test_demo
-  language_instruction: "test_demo"  # Example: "Put the red block in the bowl."
   operator: franka_lab
   fps: 15.0

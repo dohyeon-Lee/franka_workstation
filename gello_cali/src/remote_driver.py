@@ -89,9 +89,10 @@ def run(settings, result):
 
     runtime_result = result
     alignment = settings.get('startup_turn_alignment', {})
+    hold = settings.get('gello_arm_hold')
+    j2_home_hold = isinstance(hold, dict) and 'home_rad' in hold
     if alignment.get('enabled', False):
-        # A torque-off sample is needed only to recover passive encoder turn
-        # counts after power cycles. No motor goals or 45-degree hold test.
+        # Check encoder turns with torque off before starting the demo driver.
         print('Support GELLO during the startup turn check. The calibration driver will release torque and read the encoders.', flush=True)
         reader = legacy.DynamixelDriver(ids=ids, port=str(port), baudrate=int(params['baudrate']),
                                         use_fake_fallback=False)
@@ -100,10 +101,10 @@ def run(settings, result):
                 raise RuntimeError('Real GELLO hardware is required')
             time.sleep(settings['calibration']['settle_s'])
             raw = read_legacy_sample(reader, settings['calibration']['read_timeout_s'])
-            runtime_result, report = align_startup_offsets(raw, result, alignment['max_reference_distance_deg'])
+            runtime_result, report = align_startup_offsets(raw, result, alignment['max_reference_distance_deg'], j2_home_hold=j2_home_hold)
             print('GELLO_STARTUP_ALIGNMENT='+json.dumps(report), flush=True)
             print('Startup turn corrections J1..J7: '+str(report['encoder_turn_shifts'])+
-                  ' (saved calibration and J1/J2 hold unchanged)', flush=True)
+                  ' (saved calibration unchanged)', flush=True)
         finally:
             reader.close()
 

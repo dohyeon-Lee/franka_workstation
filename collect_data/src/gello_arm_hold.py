@@ -1,4 +1,5 @@
 """Private J1/J2 startup configuration; installed gripper setup is reused."""
+import math
 import sys
 
 
@@ -38,7 +39,54 @@ def set_goal_current(driver, joint_id, current):
             raise RuntimeError('J2 Goal Current readback did not match')
 
 
+def read_j2(driver, joint_id):
+    """Read signed Present Position directly instead of using a cached sample."""
+    with driver._lock:
+        raw, result, error = driver._packet_handler.read4ByteTxRx(driver._port_handler, joint_id, 132)
+    if result != driver._dxl['COMM_SUCCESS'] or error:
+        raise RuntimeError('J2 position read failed during startup')
+    if raw >= 1 << 31:
+        raw -= 1 << 32
+    return raw * math.pi / 2048
+
+
+def arm_j2_when_aligned(node, joint_id, goal, tolerance):
+    """Keep publishing with torque off until the operator aligns the leader."""
+    driver = node._driver
+    publish = node._publish_cb
+    engaged = False
+
+    def publish_with_alignment():
+        nonlocal engaged
+        if not engaged:
+            position = read_j2(driver, joint_id)
+            error = abs(position - goal)
+            if not math.isfinite(error) or error >= math.pi:
+                raise RuntimeError('J2 HOME encoder turn is ambiguous. Check calibration.')
+            if error <= tolerance:
+                driver.set_goal_position_single(joint_id, goal)
+                # Confirm the arm is still in range immediately before torque ON.
+                if abs(read_j2(driver, joint_id) - goal) <= tolerance:
+                    try:
+                        driver.set_torque_mode_ids([joint_id], True)
+                    except BaseException:
+                        driver.set_torque_mode_ids([joint_id], False)
+                        raise
+                    engaged = True
+                    print('GELLO_J2_HOME_HOLD_ON', flush=True)
+        return publish()
+
+    # The installed driver registers this timer after _init_active_joints.
+    node._publish_cb = publish_with_alignment
+
+
 def install(config=False):
+    if isinstance(config, dict) and config.get('j2_enabled'):
+        config = dict(config)
+        home = config.pop('home_rad')
+        tolerance = config.pop('tolerance_rad')
+        if not math.isfinite(home) or not 0 < tolerance <= 0.2:
+            raise ValueError('Invalid J2 HOME or startup tolerance')
     validate_config(config)
     if config is True:
         return  # Exact installed J1/J2 initialization.
@@ -80,14 +128,22 @@ def install(config=False):
                 continue
             joint_id = joint_ids[index]
             self._driver.set_operating_mode_ids([joint_id], CURRENT_BASED_POSITION_CTRL_MODE)
-            if index==1:
+            goal = float(self._joint_offsets[index])
+            if index == 1:
+                # Invert q = (raw - offset) * sign without changing published angles.
+                sign = self._joint_signs[index]
+                if sign not in (-1, 1):
+                    raise ValueError('Invalid GELLO J2 sign')
+                goal += home / sign
                 set_goal_current(self._driver, joint_id, config['j2_goal_current_raw'])
-            # Set the original hold target BEFORE enabling torque, avoiding
-            # a transient movement toward a stale goal from the previous run.
-            self._driver.set_goal_position_single(joint_id, self._joint_offsets[index])
+                arm_j2_when_aligned(self, joint_id, goal, tolerance)
+                self.get_logger().info(f'Waiting for manual J2 HOME alignment: {math.degrees(home):.2f} deg, raw {math.degrees(goal):.2f} deg')
+                continue
+            # Set target before enabling torque so a stale goal cannot engage.
+            self._driver.set_goal_position_single(joint_id, goal)
             self._driver.set_torque_mode_ids([joint_id], True)
         self.get_logger().info('GELLO hold: J1=%s, J2=%s, J2 Goal Current=%d (original 100); gripper unchanged' % (
-            config['j1_enabled'],config['j2_enabled'],config['j2_goal_current_raw']))
+            config['j1_enabled'],'pending' if config['j2_enabled'] else 'off',config['j2_goal_current_raw']))
 
     GelloNode._init_active_joints = initialize
     print('Private GELLO arm hold: '+str(config), file=sys.stderr, flush=True)

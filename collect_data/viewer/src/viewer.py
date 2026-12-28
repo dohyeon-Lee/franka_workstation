@@ -1,11 +1,12 @@
-"""Read-only, synchronized playback of local LeRobot v3 episodes."""
+"""Synchronized LeRobot playback and folder-scoped HF upload review."""
 import json
+import sys
 import time
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from tkinter import filedialog, ttk
+from tkinter import filedialog, ttk, messagebox
 
 import av
 import pyarrow.parquet as pq
@@ -13,6 +14,9 @@ import yaml
 from PIL import ImageTk
 
 COLLECT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from hf_upload import UploadDialog
+
 BG, PANEL, TEXT, MUTED, ACCENT = "#10151e", "#1c2635", "#edf3fa", "#9faec3", "#61dfc4"
 
 
@@ -28,10 +32,12 @@ class Episode:
     length: int
     fps: float
     views: list
+    dataset: Path
+    outcome: str
 
 
 def episodes(root):
-    files = list(root.glob("**/lerobot/meta/info.json"))
+    files = [p for p in root.glob("**/lerobot/meta/info.json") if ".trash" not in p.parts]
     if (root / "meta/info.json").is_file() and root.name != "lerobot":
         files.append(root / "meta/info.json")
     for path in sorted(files, key=lambda p: p.stat().st_mtime, reverse=True):
@@ -55,9 +61,10 @@ def episodes(root):
                                       round(row[prefix + "from_timestamp"] * fps)))
                     length = row["length"]
                     if views and length > 0:
-                        label = (f"{folder.parent.parent.name}   /   {folder.parent.name.upper()}"
-                                 f"   /   Episode {row['episode_index']:04d}   /   {clock(length/fps)}")
-                        yield Episode(label, "  •  ".join(row.get("tasks") or []), length, fps, views)
+                        outcome = folder.parent.name
+                        label = f"{outcome.title()}   /   Episode {row['episode_index']:04d}   /   {clock(length/fps)}"
+                        yield Episode(label, "  •  ".join(row.get("tasks") or []), length, fps,
+                                      views, folder.parent.parent, outcome)
         except Exception as exc:
             print(f"Cannot load {path}: {exc}", flush=True)
 
@@ -107,7 +114,7 @@ class Decoder:
 class Viewer:
     def __init__(self, window):
         self.window = window
-        window.title("Franka  /  Demo viewer")
+        window.title("Demo viewer & sender")
         window.geometry(f"{min(1340, window.winfo_screenwidth()-60)}x{min(720, window.winfo_screenheight()-100)}")
         window.configure(bg=BG, padx=24, pady=18)
         self.decoder = Decoder()
@@ -120,11 +127,32 @@ class Viewer:
         style.theme_use("clam")
         style.configure("TCombobox", padding=7, font=("DejaVu Sans", 11))
         header = self.row()
-        self.label(header, "Demo viewer", 18, TEXT).pack(side="left")
+        self.label(header, "Demo viewer & sender", 18, TEXT).pack(side="left")
+        self.label(window, "Send one folder at a time. The filter applies to uploads. Episode selection is for playback only.",
+                   10, MUTED).pack(fill="x", pady=(4, 0))
         self.button(header, "Open folder", self.choose).pack(side="right")
         self.button(header, "Refresh", self.refresh).pack(side="right", padx=8)
-        self.menu = ttk.Combobox(window, state="readonly", font=("DejaVu Sans", 11))
-        self.menu.pack(fill="x", pady=(18, 8))
+        scope = self.row()
+        self.full = tk.BooleanVar(window, False)
+        self.scope_buttons = []
+        for label, value in [("Success only", False), ("Success + Failure", True)]:
+            button = self.button(scope, label, lambda choice=value: self.set_scope(choice))
+            button.pack(side="left", padx=(0, 4), pady=(12, 8))
+            self.scope_buttons.append(button)
+        self.send_button = self.button(scope, "Send to HF", self.send, True)
+        self.send_button.pack(side="right", pady=(12, 8))
+        self.summary = self.label(scope, "", 10, MUTED)
+        self.summary.pack(side="right", padx=12)
+        fields = self.row()
+        self.folder_menu, self.menu = [
+            ttk.Combobox(fields, state="readonly", font=("DejaVu Sans", 11), width=18)
+            for _ in range(2)]
+        for col, (title, menu) in enumerate([("Dataset folder",self.folder_menu),("Episode",self.menu)]):
+            fields.columnconfigure(col, weight=1, uniform="fields")
+            padding = (0,8) if col == 0 else (8,0)
+            self.label(fields, title, 10, MUTED).grid(row=0,column=col,sticky="w",padx=padding)
+            menu.grid(row=1,column=col,sticky="ew",padx=padding,pady=(4,8))
+        self.folder_menu.bind("<<ComboboxSelected>>", self.filter_episodes)
         self.menu.bind("<<ComboboxSelected>>", self.select)
         self.task = self.label(window, "", 11, ACCENT)
         self.task.pack(fill="x")
@@ -155,7 +183,8 @@ class Viewer:
             window.bind(f"<{key}>", lambda e, d=delta: self.step(d))
         window.protocol("WM_DELETE_WINDOW", self.close)
         config = yaml.safe_load((COLLECT / "config.yaml").read_text())
-        self.root = (COLLECT / Path(config["collector"]["dataset_root"]).expanduser()).resolve()
+        self.root = (COLLECT / Path(config["collector"].get("dataset_root","../datasets")).expanduser()).resolve()
+        self.dataset_root = self.root
         self.refresh()
         self.tick()
 
@@ -174,19 +203,69 @@ class Viewer:
                          bg=ACCENT if primary else PANEL, fg=BG if primary else TEXT,
                          font=("DejaVu Sans", 10, "bold"), padx=14, pady=8, cursor="hand2")
 
+    def send(self):
+        self.pause()
+        if not self.can_send:
+            return
+        try:
+            UploadDialog(self, self.dataset_root, self.folder.name, self.full.get())
+        except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as exc:
+            text = str(exc) if type(exc) is ValueError else "Check viewer/config.yaml and the local datasets directory."
+            messagebox.showerror("Send to HF", text, parent=self.window)
+
     def choose(self):
         self.pause()
         folder = filedialog.askdirectory(initialdir=self.root)
         if folder:
-            self.root = Path(folder)
-            self.refresh()
+            path = Path(folder).resolve()
+            # Keep the local folder selector available when opening a child path.
+            if path.is_relative_to(self.dataset_root):
+                self.root = self.dataset_root
+                self.refresh(preferred=next((p for p in (path, *path.parents)
+                                             if p.parent == self.dataset_root), None))
+            else:
+                self.root = path
+                self.refresh()
 
-    def refresh(self):
-        self.items = list(episodes(self.root))
+    def refresh(self, preferred=None):
+        self.pause()
+        groups = {}
+        for episode in episodes(self.root):
+            groups.setdefault(episode.dataset, []).append(episode)
+        self.groups = groups
+        self.folders = list(groups)
+        names = [str(p.relative_to(self.root)) if self.root in p.parents else p.name for p in self.folders]
+        self.folder_menu.configure(values=names)
+        self.folder_menu.set("")
+        preferred = preferred or getattr(self, "folder", None)
+        if self.folders:
+            self.folder_menu.current(self.folders.index(preferred) if preferred in groups else 0)
+        self.filter_episodes()
+
+    def set_scope(self, full):
+        self.full.set(full)
+        self.filter_episodes()
+
+    def filter_episodes(self, event=None):
+        full = self.full.get()
+        for value, button in enumerate(self.scope_buttons):
+            button.configure(bg=ACCENT if value == full else PANEL, fg=BG if value == full else TEXT)
+        index = self.folder_menu.current()
+        self.folder = self.folders[index] if index >= 0 else None
+        self.items = [ep for ep in self.groups.get(self.folder, []) if full or ep.outcome != "failure"]
         self.menu.configure(values=[ep.label for ep in self.items])
         self.menu.set("")
         if self.items:
-            self.menu.current(0)
+            previous = next((i for i,ep in enumerate(self.items) if self.episode and
+                             ep.dataset == self.episode.dataset and ep.label == self.episode.label), 0)
+            self.menu.current(previous)
+        self.can_send = bool(self.items and self.folder.parent == self.dataset_root
+                             and not self.folder.is_symlink()
+                             and all(ep.outcome in ("success","failure") for ep in self.items))
+        self.send_button.configure(state="normal" if self.can_send else "disabled")
+        count = len(self.items)
+        self.summary.configure(text=(f"HF scope: {count} episode{'s' if count != 1 else ''}"
+                                    if self.can_send else "Playback only" if self.items else "No episodes"))
         self.select()
 
     def select(self, event=None):
@@ -196,12 +275,13 @@ class Viewer:
             child.destroy()
         self.views.clear()
         self.index = 0
-        self.shown = None
+        self.shown = self.request = None
         self.episode = self.items[self.menu.current()] if self.items else None
         self.counter.configure(text="")
         self.position.set(0)
         if not self.episode:
-            self.task.configure(text="No episodes found. Open a dataset folder or refresh.")
+            self.task.configure(text="No successful episodes. Choose Success + Failure." if self.folder else
+                                "No episodes found. Open a dataset folder or refresh.")
             self.status.configure(text=str(self.root))
             return
         self.slider.configure(to=self.episode.length - 1)

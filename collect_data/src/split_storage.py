@@ -10,7 +10,7 @@ from concurrent.futures import ProcessPoolExecutor,as_completed
 
 SRC=Path(__file__).resolve().parent
 ROOT=SRC.parents[1]
-sys.path.insert(0,str(SRC.parent/'send/src'))
+sys.path.insert(0,str(SRC.parent/'viewer/src'))
 from export_dataset import episode_rows,export_selected
 from progress import OverallProgress
 

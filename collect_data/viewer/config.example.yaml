@@ -1,0 +1,8 @@
+# Copy to config.yaml and configure for this computer. Keep credentials in ignored local files.
+hf:
+  repo_id: ""  # Required for sending. Use owner/dataset-name (private HF dataset).
+  token: ''
+  path_in_repo: dataset_realworld
+transfer:
+  ignore_proxy: true
+  disable_xet: true

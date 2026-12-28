@@ -16,6 +16,29 @@ from console import CollectorConsole
 from ui import Progress,Tail,Window,format_duration
 
 
+class AlignmentTests(unittest.TestCase):
+    def test_green_requires_j2_confirmation_and_fresh_joint_data(self):
+        ui = SimpleNamespace(joint_badges=[Mock() for _ in range(7)], alignment_caption=Mock())
+        packet = dict(differences_rad=[0.0]*7, limit_rad=0.2, fresh=True,
+                      monotonic_ns=time.monotonic_ns(), max_age_s=2.0)
+        flow = dict(phase='ready', joint_alignment=packet)
+        status = dict(j2_pending=True, j2_home_deg=-36.0, j2_deg=-35.0)
+        def update():
+            Window.update_joint_alignment(ui, flow, 'running', status)
+            return ui.alignment_caption.configure.call_args.kwargs['text']
+        self.assertNotIn('Press Record', update())
+        self.assertIn('+/-11.5 deg', update())
+        badge = ui.joint_badges[1].configure.call_args.kwargs
+        self.assertIn('+1.0 deg', badge['text'])
+        self.assertEqual(badge['bg'], '#fff3bf')
+        status.update(j2_pending=False, j2_confirmed=True)
+        self.assertIn('Press Record', update())
+        packet['differences_rad'][1] = 0.21
+        self.assertNotIn('Press Record', update())
+        packet.update(fresh=False, differences_rad=[0.0]*7)
+        self.assertNotIn('Press Record', update())
+
+
 class ProgressTests(unittest.TestCase):
     def test_success_duration_counts_only_confirmed_successes_once(self):
         state=Progress(5,3,2,existing_success_duration_s=3600.,fps=10.)

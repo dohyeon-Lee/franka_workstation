@@ -41,6 +41,15 @@ class FlowTests(unittest.TestCase):
     def refresh(self,enabled):
         self.state.receive('GELLO',[0]*7);self.state.receive('Franka',[0]*7);self.state.receive_enabled(enabled)
 
+    def test_record_waits_for_j2(self):
+        status = Path(self.directory.name)/'status.json'
+        status.write_text('{"j2_pending":true}')
+        self.flow._button('record')
+        self.assertFalse(self.owner.recording)
+        status.write_text('{"j2_pending":false}')
+        self.flow._button('record')
+        self.assertTrue(self.owner.recording)
+
     def start(self):
         self.flow.button('record',True);self.flow.tick()
         self.assertEqual(self.owner.events,['record-start','toggle'])
